@@ -1,0 +1,33 @@
+# Flutter SDK (too large for source control)
+.flutter-sdk/
+
+# Dart/Flutter build artifacts
+.dart_tool/
+build/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/coverage/
+
+# Deployment packages
+cooldown-box-deploy.tar.gz
+
+# Logs and temp files
+*.log
+1
+ENDHTML
+ENDOFFILE
+EOF
+PYEOF
+.codex
+**/.codex
+
+# Local tool binaries
+.toolbin/
+
+# Android build artifacts
+/android/app/debug
+/android/app/profile
+/android/app/release

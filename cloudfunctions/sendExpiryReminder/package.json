@@ -1,0 +1,9 @@
+{
+  "name": "sendExpiryReminder",
+  "version": "1.0.0",
+  "description": "发送到期提醒",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

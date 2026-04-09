@@ -1,0 +1,294 @@
+<view class="container">
+  <!-- 头部大卡片 -->
+  <view class="hero-card">
+    <view class="hero-bg"></view>
+    <view class="hero-content">
+      <text class="hero-label">累计守护钱包</text>
+      <view class="hero-amount">
+        <text class="currency">¥</text>
+        <text class="amount">{{summary.totalSavedAmount}}</text>
+      </view>
+      <view class="hero-comparison">
+        <text class="comparison-icon">💡</text>
+        <text class="comparison-text">{{summary.comparisonText}}</text>
+      </view>
+    </view>
+    <view class="hero-decoration">
+      <text class="deco-emoji">💎</text>
+    </view>
+  </view>
+
+  <!-- 统计小卡片 -->
+  <view class="stats-row">
+    <view class="stat-mini">
+      <text class="mini-icon">🛡️</text>
+      <text class="mini-number">{{summary.savedCount}}</text>
+      <text class="mini-label">成功拦截</text>
+    </view>
+    <view class="stat-mini">
+      <text class="mini-icon">🏆</text>
+      <text class="mini-number">{{unlockedAchievements.length}}</text>
+      <text class="mini-label">解锁成就</text>
+    </view>
+    <view class="stat-mini">
+      <text class="mini-icon">💰</text>
+      <text class="mini-number">{{summary.maxSingleSavedAmount}}</text>
+      <text class="mini-label">最高单笔</text>
+    </view>
+  </view>
+
+  <view class="primary-insight-card" wx:if="{{summary.savedCount > 0}}">
+    <view class="primary-insight-header">
+      <view class="title-wrap">
+        <text class="section-emoji">🎯</text>
+        <text class="section-title">{{summary.primaryInsight.title}}</text>
+      </view>
+      <text class="primary-insight-badge">{{summary.primaryInsight.badge}}</text>
+    </view>
+    <text class="primary-insight-summary">{{summary.primaryInsight.summary}}</text>
+  </view>
+
+  <view class="insight-card" wx:if="{{summary.recommendationStats.totalRecommendedItems > 0}}">
+    <view class="insight-header">
+      <view class="title-wrap">
+        <text class="section-emoji">🧠</text>
+        <text class="section-title">冷静期洞察</text>
+      </view>
+      <text class="insight-risk">{{summary.recommendationStats.topRiskLabel}}</text>
+    </view>
+
+    <text class="insight-summary">{{summary.recommendationStats.insightText}}</text>
+
+    <view class="insight-stats">
+      <view class="insight-stat">
+        <text class="insight-number">{{summary.recommendationStats.acceptedRate}}%</text>
+        <text class="insight-label">建议采纳率</text>
+      </view>
+      <view class="insight-stat">
+        <text class="insight-number">{{summary.recommendationStats.overriddenCount}}</text>
+        <text class="insight-label">手动改写次数</text>
+      </view>
+      <view class="insight-stat">
+        <text class="insight-number">{{summary.recommendationStats.highRiskNoBuyRate}}%</text>
+        <text class="insight-label">高风险放弃率</text>
+      </view>
+    </view>
+
+    <view class="effectiveness-box" wx:if="{{summary.recommendationStats.acceptedCount > 0 || summary.recommendationStats.overriddenCount > 0}}">
+      <text class="effectiveness-title">建议有效性</text>
+      <text class="effectiveness-summary">{{summary.recommendationStats.effectivenessText}}</text>
+
+      <view class="effectiveness-stats">
+        <view class="effectiveness-stat">
+          <text class="effectiveness-number">{{summary.recommendationStats.acceptedNoBuyRate}}%</text>
+          <text class="effectiveness-label">采纳后不买率</text>
+        </view>
+        <view class="effectiveness-stat">
+          <text class="effectiveness-number">{{summary.recommendationStats.overriddenNoBuyRate}}%</text>
+          <text class="effectiveness-label">改写后不买率</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="trend-card" wx:if="{{summary.savedCount > 0}}">
+    <view class="section-header">
+      <view class="title-wrap">
+        <text class="section-emoji">📈</text>
+        <text class="section-title">最近趋势</text>
+      </view>
+    </view>
+
+    <text class="trend-summary">{{summary.trendStats.trendText}}</text>
+
+    <view class="trend-stats">
+      <view class="trend-stat">
+        <text class="trend-number">¥{{summary.trendStats.last7DaysSavedAmount}}</text>
+        <text class="trend-label">最近 7 天</text>
+      </view>
+      <view class="trend-stat">
+        <text class="trend-number">¥{{summary.trendStats.last30DaysSavedAmount}}</text>
+        <text class="trend-label">最近 30 天</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="source-card" wx:if="{{summary.sourceInsight.topSourceSavedCount > 0}}">
+    <view class="section-header">
+      <view class="title-wrap">
+        <text class="section-emoji">🛍️</text>
+        <text class="section-title">来源洞察</text>
+      </view>
+    </view>
+
+    <text class="source-summary">{{summary.sourceInsight.sourceInsightText}}</text>
+    <view class="source-highlight">
+      <text class="source-name">{{summary.sourceInsight.topSourceLabel}}</text>
+      <text class="source-meta">累计帮你拦下 ¥{{summary.sourceInsight.topSourceSavedAmount}} · {{summary.sourceInsight.topSourceSavedCount}} 次</text>
+    </view>
+  </view>
+
+  <view class="category-card" wx:if="{{summary.categoryInsight.topCategorySavedCount > 0}}">
+    <view class="section-header">
+      <view class="title-wrap">
+        <text class="section-emoji">🧾</text>
+        <text class="section-title">品类洞察</text>
+      </view>
+    </view>
+
+    <text class="category-summary">{{summary.categoryInsight.categoryInsightText}}</text>
+    <view class="category-highlight">
+      <text class="category-name">{{summary.categoryInsight.topCategoryLabel}}</text>
+      <text class="category-meta">累计帮你拦下 ¥{{summary.categoryInsight.topCategorySavedAmount}} · {{summary.categoryInsight.topCategorySavedCount}} 次</text>
+    </view>
+
+    <view class="category-rankings" wx:if="{{summary.categoryInsight.topCategories.length > 1}}">
+      <text class="category-ranking-title">高频冲动品类</text>
+      <view
+        class="category-ranking-item"
+        wx:for="{{summary.categoryInsight.topCategories}}"
+        wx:key="categoryCode"
+      >
+        <text class="category-ranking-label">{{index + 1}}. {{item.categoryLabel}}</text>
+        <text class="category-ranking-meta">¥{{item.savedAmount}} · {{item.savedCount}} 次</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="cross-card" wx:if="{{summary.crossSignalInsight.topSourceCategoryLabel || summary.crossSignalInsight.topRiskCategoryLabel}}">
+    <view class="section-header">
+      <view class="title-wrap">
+        <text class="section-emoji">🧩</text>
+        <text class="section-title">组合洞察</text>
+      </view>
+    </view>
+
+    <text class="cross-summary">{{summary.crossSignalInsight.crossSignalText}}</text>
+
+    <view class="cross-grid">
+      <view class="cross-highlight source-combo" wx:if="{{summary.crossSignalInsight.topSourceCategoryLabel}}">
+        <text class="cross-label">最常出现</text>
+        <text class="cross-name">{{summary.crossSignalInsight.topSourceCategoryLabel}}</text>
+        <text class="cross-meta">¥{{summary.crossSignalInsight.topSourceCategorySavedAmount}} · {{summary.crossSignalInsight.topSourceCategorySavedCount}} 次</text>
+      </view>
+
+      <view class="cross-highlight risk-combo" wx:if="{{summary.crossSignalInsight.topRiskCategoryLabel}}">
+        <text class="cross-label">最危险组合</text>
+        <text class="cross-name">{{summary.crossSignalInsight.topRiskCategoryLabel}}</text>
+        <text class="cross-meta">¥{{summary.crossSignalInsight.topRiskCategorySavedAmount}} · {{summary.crossSignalInsight.topRiskCategorySavedCount}} 次</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="context-card" wx:if="{{summary.contextInsight.topTimeBucketLabel || summary.contextInsight.topEntryMethodLabel}}">
+    <view class="section-header">
+      <view class="title-wrap">
+        <text class="section-emoji">⏰</text>
+        <text class="section-title">触发场景</text>
+      </view>
+    </view>
+
+    <text class="context-summary">{{summary.contextInsight.contextInsightText}}</text>
+
+    <view class="context-grid">
+      <view class="context-stat" wx:if="{{summary.contextInsight.topTimeBucketLabel}}">
+        <text class="context-label">高发时段</text>
+        <text class="context-name">{{summary.contextInsight.topTimeBucketLabel}}</text>
+        <text class="context-meta">累计拦下 ¥{{summary.contextInsight.topTimeBucketSavedAmount}}</text>
+      </view>
+
+      <view class="context-stat" wx:if="{{summary.contextInsight.topEntryMethodLabel}}">
+        <text class="context-label">高发入口</text>
+        <text class="context-name">{{summary.contextInsight.topEntryMethodLabel}}</text>
+        <text class="context-meta">累计出现 {{summary.contextInsight.topEntryMethodSavedCount}} 次</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成就里程碑 -->
+  <view class="milestones-section">
+    <view class="section-header">
+      <view class="title-wrap">
+        <text class="section-emoji">🏆</text>
+        <text class="section-title">成就里程碑</text>
+      </view>
+      <text class="progress-text">{{unlockedAchievements.length}}/{{milestones.length}}</text>
+    </view>
+
+    <view class="milestones-list">
+      <view
+        class="milestone-item {{item._isUnlocked ? 'unlocked' : ''}}"
+        wx:for="{{milestones}}"
+        wx:key="code"
+      >
+        <view class="milestone-icon-wrap">
+          <text class="milestone-icon">{{item._icon}}</text>
+          <view class="milestone-glow" wx:if="{{item._isUnlocked}}"></view>
+        </view>
+
+        <view class="milestone-info">
+          <text class="milestone-title">{{item.title}}</text>
+          <text class="milestone-desc">{{item.desc}}</text>
+
+          <view class="milestone-progress" wx:if="{{!item._isUnlocked}}">
+            <view class="progress-track">
+              <view class="progress-fill" style="width: {{item._progress}}%"></view>
+            </view>
+            <text class="progress-percent">{{item._progress}}%</text>
+          </view>
+
+          <view class="milestone-status" wx:if="{{item._isUnlocked}}">
+            <text class="status-badge">✨ 已解锁</text>
+          </view>
+        </view>
+
+        <text class="threshold-badge">¥{{item.threshold}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近动态 -->
+  <view class="events-section" wx:if="{{displayEvents.length > 0}}">
+    <view class="section-header">
+      <view class="title-wrap">
+        <text class="section-emoji">📜</text>
+        <text class="section-title">省钱日志</text>
+      </view>
+    </view>
+
+    <view class="events-list">
+      <view class="event-item" wx:for="{{displayEvents}}" wx:key="_id">
+        <view class="event-timeline">
+          <view class="timeline-dot"></view>
+          <view class="timeline-line" wx:if="{{index < displayEvents.length - 1}}"></view>
+        </view>
+
+        <view class="event-card">
+          <view class="event-header">
+            <text class="event-title">{{item._title}}</text>
+            <text class="event-date">{{item._dateText}}</text>
+          </view>
+
+          <view class="event-body" wx:if="{{item.eventType === 'NO_BUY_SAVED'}}">
+            <text class="event-amount">+¥{{item.amount}}</text>
+            <text class="event-total">累计 ¥{{item.accumulatedSavedAmount}}</text>
+          </view>
+
+          <view class="event-body" wx:if="{{item.eventType === 'ACHIEVEMENT_UNLOCKED'}}">
+            <text class="achievement-name">{{item.achievementTitle}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!loading && summary.totalSavedAmount === 0}}">
+    <view class="empty-illustration">
+      <text class="empty-main-emoji">🏃</text>
+      <text class="empty-float-emoji">💨</text>
+    </view>
+    <text class="empty-title">还没有省钱记录</text>
+    <text class="empty-desc">完成一次冷静期判决，开启你的省钱之旅</text>
+  </view>
+</view>

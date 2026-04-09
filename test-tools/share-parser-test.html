@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Parser Tester</title>
+  <style>
+    :root {
+      --bg: #f5efe5;
+      --panel: #fffaf3;
+      --line: #e0d0bb;
+      --text: #2c241c;
+      --muted: #716454;
+      --accent: #bd5d38;
+      --accent-strong: #8e3d1e;
+      --good: #1f7a4f;
+      --bad: #9f2f2f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(189, 93, 56, 0.12), transparent 30%),
+        linear-gradient(180deg, #f9f2e8 0%, var(--bg) 100%);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .hero, .panel {
+      background: rgba(255, 250, 243, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(90, 54, 35, 0.08);
+    }
+
+    .hero {
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    h1, h2 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Source Han Serif SC", serif;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .panel {
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      resize: vertical;
+      background: #fffdf9;
+      color: var(--text);
+    }
+
+    .actions, .samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button.secondary {
+      background: #ead9c6;
+      color: var(--text);
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      background: #2b211c;
+      color: #f6eee6;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .score {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .score.good { background: rgba(31, 122, 79, 0.14); color: var(--good); }
+    .score.bad { background: rgba(159, 47, 47, 0.12); color: var(--bad); }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .hero, .panel { border-radius: 16px; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Share Parser Tester</h1>
+      <p>用于快速模拟微信剪贴板拦截和分享文案解析。输入任意平台分享文本，查看平台识别、链接、价格、标题和置信度。</p>
+    </section>
+
+    <section class="panel">
+      <h2>手动测试</h2>
+      <textarea id="shareInput" placeholder="粘贴淘口令、京东分享文案、拼多多链接或小红书笔记文本"></textarea>
+      <div class="actions">
+        <button id="parseButton">Simulate Share</button>
+        <button class="secondary" id="clearButton">Clear</button>
+      </div>
+      <div id="scoreBadge" class="score good" style="display:none;"></div>
+    </section>
+
+    <section class="panel">
+      <h2>样例按钮</h2>
+      <div class="samples" id="samples"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Edge Cases</h2>
+      <div class="samples" id="edgeCases"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Parsed Result</h2>
+      <pre id="resultView">{}</pre>
+    </section>
+  </div>
+
+  <script src="./share-parser.js"></script>
+  <script>
+    const samples = [
+      '【夏季冰感防晒外套】现价 ¥89.90，复制这条信息打开手机淘宝 https://item.taobao.com/item.htm?id=1234567890',
+      '京东分享给你：大容量空气炸锅 仅售299元 3.cn/2AbCdE',
+      '拼多多好货：家用收纳箱 只要39.9元 https://mobile.yangkeduo.com/goods.html?goods_id=55667788',
+      '小红书种草：便携咖啡杯 ☕ xhslink.com/a/AbCDefgH 到手价¥49'
+    ];
+
+    const edgeCases = [
+      '京东分享：智能台灯 到手价99元',
+      '拼多多好物 家用拖把 ¥19.9 http//broken-link',
+      '【🔥必买】小红书推荐✨ 香薰蜡烛礼盒 ¥79 xhslink.com/a/Zz88Yy'
+    ];
+
+    const input = document.getElementById('shareInput');
+    const resultView = document.getElementById('resultView');
+    const scoreBadge = document.getElementById('scoreBadge');
+
+    function renderResult(text) {
+      const result = window.ShareParser.parseShareText(text);
+      resultView.textContent = JSON.stringify(result, null, 2);
+      scoreBadge.style.display = 'inline-block';
+      scoreBadge.textContent = 'Confidence: ' + result.confidence;
+      scoreBadge.className = 'score ' + (result.confidence >= 0.75 ? 'good' : 'bad');
+    }
+
+    function addButtons(targetId, values) {
+      const target = document.getElementById(targetId);
+      values.forEach((value, index) => {
+        const button = document.createElement('button');
+        button.className = index % 2 === 0 ? '' : 'secondary';
+        button.textContent = 'Sample ' + (index + 1);
+        button.addEventListener('click', () => {
+          input.value = value;
+          renderResult(value);
+        });
+        target.appendChild(button);
+      });
+    }
+
+    document.getElementById('parseButton').addEventListener('click', () => renderResult(input.value));
+    document.getElementById('clearButton').addEventListener('click', () => {
+      input.value = '';
+      resultView.textContent = '{}';
+      scoreBadge.style.display = 'none';
+    });
+
+    addButtons('samples', samples);
+    addButtons('edgeCases', edgeCases);
+  </script>
+</body>
+</html>

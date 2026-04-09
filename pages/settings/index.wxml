@@ -1,0 +1,108 @@
+<view class="container">
+  <!-- 用户简介 -->
+  <view class="profile-card">
+    <view class="profile-avatar">
+      <text class="avatar-emoji">🧊</text>
+    </view>
+    <view class="profile-info">
+      <text class="profile-name">省钱任意门</text>
+      <text class="profile-slogan">冲动消费的冷静剂</text>
+    </view>
+    <view class="profile-version">
+      <text>v1.0.0</text>
+    </view>
+  </view>
+
+  <!-- 设置列表 -->
+  <view class="settings-group">
+    <view class="group-title">🔔 通知设置</view>
+
+    <view class="reminder-status-card {{reminderStatusTone}}" bindtap="showReminderDiagnostics">
+      <text class="reminder-status-title">到期提醒状态</text>
+      <text class="reminder-status-text">{{reminderStatusText}}</text>
+      <text class="reminder-status-meta" wx:if="{{reminderStatusMeta}}">{{reminderStatusMeta}}</text>
+      <text class="reminder-status-hint" wx:if="{{reminderStatusHint}}">{{reminderStatusHint}}</text>
+    </view>
+
+    <view class="setting-item" bindtap="requestSubscribe">
+      <view class="item-left">
+        <view class="item-icon bg-blue">🔔</view>
+        <view class="item-content">
+          <text class="item-title">冷静期结束提醒</text>
+          <text class="item-desc">到期时通知你做决定</text>
+        </view>
+      </view>
+      <view class="item-right">
+        <view class="toggle {{subscribeEnabled ? 'on' : 'off'}}">
+          <view class="toggle-dot"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-group">
+    <view class="group-title">📖 使用指南</view>
+
+    <view class="setting-item" bindtap="showGuide">
+      <view class="item-left">
+        <view class="item-icon bg-orange">📖</view>
+        <view class="item-content">
+          <text class="item-title">怎么玩</text>
+          <text class="item-desc">快速上手指南</text>
+        </view>
+      </view>
+      <view class="item-right">
+        <text class="arrow">›</text>
+      </view>
+    </view>
+
+    <view class="setting-item" bindtap="showFAQ">
+      <view class="item-left">
+        <view class="item-icon bg-purple">❓</view>
+        <view class="item-content">
+          <text class="item-title">常见问题</text>
+          <text class="item-desc">可能会帮到你</text>
+        </view>
+      </view>
+      <view class="item-right">
+        <text class="arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-group">
+    <view class="group-title">💬 关于</view>
+
+    <view class="setting-item" bindtap="showAbout">
+      <view class="item-left">
+        <view class="item-icon bg-green">ℹ️</view>
+        <view class="item-content">
+          <text class="item-title">关于省钱任意门</text>
+          <text class="item-desc">我们的理念</text>
+        </view>
+      </view>
+      <view class="item-right">
+        <text class="arrow">›</text>
+      </view>
+    </view>
+
+    <view class="setting-item" bindtap="contactSupport">
+      <view class="item-left">
+        <view class="item-icon bg-pink">💌</view>
+        <view class="item-content">
+          <text class="item-title">反馈建议</text>
+          <text class="item-desc">有想法？告诉我们</text>
+        </view>
+      </view>
+      <view class="item-right">
+        <text class="arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部标语 -->
+  <view class="footer">
+    <text class="footer-slogan">冷静消费，守护钱包 💚</text>
+    <text class="footer-copyright">Made with love</text>
+  </view>
+</view>

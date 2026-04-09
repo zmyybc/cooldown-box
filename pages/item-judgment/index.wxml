@@ -1,0 +1,101 @@
+<view class="container">
+  <!-- 顶部标题 -->
+  <view class="header">
+    <text class="header-emoji">⚖️</text>
+    <text class="header-title">最终审判</text>
+    <text class="header-subtitle">冷静期结束了，是时候做出选择了</text>
+  </view>
+
+  <!-- 商品回顾卡片 -->
+  <view class="review-card" wx:if="{{item}}">
+    <view class="review-header">
+      <text class="review-label">冷静对象</text>
+      <text class="cooldown-badge">{{item.cooldownDays}}天冷静期</text>
+    </view>
+
+    <text class="item-title">{{item.title}}</text>
+
+    <view class="price-row">
+      <text class="price-symbol">¥</text>
+      <text class="price-value">{{item.price}}</text>
+    </view>
+
+    <view class="divider"></view>
+
+    <text class="review-tip">经过{{item.cooldownDays}}天的思考，你现在觉得：</text>
+  </view>
+
+  <!-- 灵魂拷问 -->
+  <view class="soul-card" wx:if="{{item}}">
+    <view class="soul-header">
+      <text class="soul-emoji">💭</text>
+      <text class="soul-title">再看一遍当时的回答</text>
+    </view>
+
+    <view class="answer-list">
+      <view class="answer-item" wx:for="{{item.questionAnswers}}" wx:key="index">
+        <text class="answer-question">{{item.questionText}}</text>
+        <text class="answer-content">{{item.answerText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 实际价格输入 -->
+  <view class="price-input-card">
+    <text class="input-label">如果买，实际会花多少钱？</text>
+    <view class="input-wrap">
+      <text class="input-symbol">¥</text>
+      <input
+        class="actual-input"
+        type="digit"
+        placeholder="输入价格"
+        value="{{actualBuyPrice}}"
+        bindinput="onActualPriceInput"
+      />
+    </view>
+    <text class="input-hint">{{item ? '当时标价 ¥' + item.price : ''}}</text>
+  </view>
+
+  <!-- 决策按钮 -->
+  <view class="decision-section">
+    <text class="decision-title">你的选择是？</text>
+
+    <button
+      class="decision-btn btn-no-buy"
+      bindtap="onNoBuy"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+    >
+      <view class="btn-content">
+        <text class="btn-emoji">🎉</text>
+        <view class="btn-text-wrap">
+          <text class="btn-label">想通了，不买了</text>
+          <text class="btn-desc">省钱成功，钱包感谢我</text>
+        </view>
+      </view>
+      <text class="btn-arrow">›</text>
+    </button>
+
+    <button
+      class="decision-btn btn-buy"
+      bindtap="onBuy"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+    >
+      <view class="btn-content">
+        <text class="btn-emoji">🛒</text>
+        <view class="btn-text-wrap">
+          <text class="btn-label">还是要买</text>
+          <text class="btn-desc">深思熟虑后的决定</text>
+        </view>
+      </view>
+      <text class="btn-arrow">›</text>
+    </button>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="footer-tip">
+    <text class="tip-emoji">💡</text>
+    <text class="tip-text">无论选择什么，只要是认真思考后的决定，就是正确的</text>
+  </view>
+</view>

@@ -1,0 +1,8 @@
+# Cloud function: sendExpiryReminder
+# Copy these into your cloud environment config.
+
+EXPIRY_REMINDER_TEMPLATE_ID=your_wechat_template_id
+EXPIRY_REMINDER_FIELD_TITLE=thing1
+EXPIRY_REMINDER_FIELD_PRICE=amount2
+EXPIRY_REMINDER_FIELD_MESSAGE=thing3
+EXPIRY_REMINDER_MESSAGE_TEXT=冷静期已结束，等你做最后决定

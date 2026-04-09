@@ -1,0 +1,236 @@
+<view class="container">
+  <!-- 顶部欢迎区 -->
+  <view class="welcome-section">
+    <text class="welcome-emoji">🧊</text>
+    <view class="welcome-text">
+      <text class="welcome-title">冷静仓</text>
+      <text class="welcome-subtitle">给冲动消费降降温</text>
+    </view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-card">
+    <view class="stat-item">
+      <view class="stat-icon cooling">❄️</view>
+      <text class="stat-number">{{summary.coolingCount}}</text>
+      <text class="stat-label">冷静中</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <view class="stat-icon pending">⏰</view>
+      <text class="stat-number highlight">{{summary.pendingCount}}</text>
+      <text class="stat-label">待判决</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <view class="stat-icon saved">💎</view>
+      <text class="stat-number success">{{summary.savedCount || 0}}</text>
+      <text class="stat-label">已拦截</text>
+    </view>
+  </view>
+
+  <view class="focus-card {{actionCard.mode}}" wx:if="{{actionCard}}">
+    <view class="focus-copy">
+      <text class="focus-eyebrow">{{actionCard.mode === 'urgent' ? '现在最重要' : '当前状态'}}</text>
+      <text class="focus-title">{{actionCard.title}}</text>
+      <text class="focus-subtitle">{{actionCard.subtitle}}</text>
+      <text class="focus-metric">累计省下 ¥{{summary.totalSavedAmount || 0}}</text>
+    </view>
+    <button class="focus-button {{actionCard.mode === 'urgent' ? 'urgent' : 'calm'}}" bindtap="handleActionCard">
+      {{actionCard.buttonText}}
+    </button>
+  </view>
+
+  <!-- 快速入口 -->
+  <view class="action-section">
+    <button class="btn-primary btn-create" bindtap="goToCreate">
+      <text class="btn-icon">✨</text>
+      <text class="btn-text">把想买的东西关进来</text>
+    </button>
+  </view>
+
+  <block wx:if="{{displayItems.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">先处理最需要行动的</text>
+      <text class="item-count">{{urgentItems.length}} 件待判决</text>
+    </view>
+
+    <view class="items-list" wx:if="{{urgentItems.length > 0}}">
+      <view
+        class="item-card {{item._statusClass}} priority"
+        wx:for="{{urgentItems}}"
+        wx:key="_id"
+        data-id="{{item._id}}"
+        bindtap="goToJudgment"
+      >
+        <view class="item-glow {{item._statusClass}}"></view>
+
+        <view class="item-main">
+          <view class="item-header">
+            <view class="item-title-wrap">
+              <text class="item-emoji">{{item._sourceEmoji}}</text>
+              <text class="item-title">{{item.title}}</text>
+            </view>
+            <view class="status-pill {{item._statusClass}}">
+              {{item._statusText}}
+            </view>
+          </view>
+
+          <view class="item-body">
+            <view class="price-tag">
+              <text class="price-symbol">¥</text>
+              <text class="price-value">{{item.price}}</text>
+            </view>
+
+            <view class="judgment-hint">
+              <text class="hint-text">点击进行最终判决 →</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="item-footer">
+          <view class="desire-indicator">
+            <text class="desire-label">心动指数</text>
+            <view class="desire-hearts">
+              <text
+                class="heart {{item._heartArray[index] ? 'active' : ''}}"
+                wx:for="{{[0,1,2,3,4]}}"
+                wx:key="index"
+              >{{item._heartArray[index] ? '💚' : '🤍'}}</text>
+            </view>
+          </view>
+          <text class="item-date">{{item._createTime}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-header">
+      <text class="section-title">冷静中的商品</text>
+      <text class="item-count">{{coolingItems.length}} 件</text>
+    </view>
+
+    <view class="items-list" wx:if="{{coolingItems.length > 0}}">
+      <view
+        class="item-card {{item._statusClass}}"
+        wx:for="{{coolingItems}}"
+        wx:key="_id"
+        data-id="{{item._id}}"
+        bindtap="goToDetail"
+      >
+        <view class="item-glow {{item._statusClass}}"></view>
+
+        <view class="item-main">
+          <view class="item-header">
+            <view class="item-title-wrap">
+              <text class="item-emoji">{{item._sourceEmoji}}</text>
+              <text class="item-title">{{item.title}}</text>
+            </view>
+            <view class="status-pill {{item._statusClass}}">
+              {{item._statusText}}
+            </view>
+          </view>
+
+          <view class="item-body">
+            <view class="price-tag">
+              <text class="price-symbol">¥</text>
+              <text class="price-value">{{item.price}}</text>
+            </view>
+
+            <view class="countdown-wrap">
+              <view class="countdown-icon">⏳</view>
+              <text class="countdown-text">{{item._countdownText}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="item-footer">
+          <view class="desire-indicator">
+            <text class="desire-label">心动指数</text>
+            <view class="desire-hearts">
+              <text
+                class="heart {{item._heartArray[index] ? 'active' : ''}}"
+                wx:for="{{[0,1,2,3,4]}}"
+                wx:key="index"
+              >{{item._heartArray[index] ? '💚' : '🤍'}}</text>
+            </view>
+          </view>
+          <text class="item-date">{{item._createTime}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-header" wx:if="{{completedItems.length > 0}}">
+      <text class="section-title">已经做过决定的</text>
+      <text class="item-count">{{completedItems.length}} 件</text>
+    </view>
+
+    <view class="items-list" wx:if="{{completedItems.length > 0}}">
+      <view
+        class="item-card {{item._statusClass}}"
+        wx:for="{{completedItems}}"
+        wx:key="_id"
+        data-id="{{item._id}}"
+        bindtap="goToDetail"
+      >
+        <view class="item-glow {{item._statusClass}}"></view>
+
+        <view class="item-main">
+          <view class="item-header">
+            <view class="item-title-wrap">
+              <text class="item-emoji">{{item._sourceEmoji}}</text>
+              <text class="item-title">{{item.title}}</text>
+            </view>
+            <view class="status-pill {{item._statusClass}}">
+              {{item._statusText}}
+            </view>
+          </view>
+
+          <view class="item-body">
+            <view class="price-tag">
+              <text class="price-symbol">¥</text>
+              <text class="price-value">{{item.price}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="item-footer">
+          <view class="desire-indicator">
+            <text class="desire-label">心动指数</text>
+            <view class="desire-hearts">
+              <text
+                class="heart {{item._heartArray[index] ? 'active' : ''}}"
+                wx:for="{{[0,1,2,3,4]}}"
+                wx:key="index"
+              >{{item._heartArray[index] ? '💚' : '🤍'}}</text>
+            </view>
+          </view>
+          <text class="item-date">{{item._createTime}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="load-more" wx:if="{{hasMore}}">
+      <text wx:if="{{!loading}}">继续下拉加载更多 ✨</text>
+      <text wx:else>加载中...</text>
+    </view>
+  </block>
+
+  <view class="items-list" wx:else>
+    <view class="empty-state">
+      <view class="empty-animation">
+        <text class="empty-emoji">🧊</text>
+      </view>
+      <text class="empty-title">冷静仓空空如也</text>
+      <text class="empty-desc">把你心动但犹豫的东西放进来，
+让时间帮你判断是否值得</text>
+      <button class="btn-ghost empty-btn" bindtap="goToCreate">
+        添加第一件商品
+      </button>
+    </view>
+  </view>
+</view>
+
+<!-- 浮动添加按钮 -->
+<view class="fab" bindtap="goToCreate" wx:if="{{displayItems.length > 0}}">
+  <text>+</text>
+</view>

@@ -1,0 +1,242 @@
+{
+  "taobao_cases": [
+    {
+      "name": "taobao-long-url",
+      "input": "【夏季冰感防晒外套】现价 ¥89.90，复制这条信息打开手机淘宝 https://item.taobao.com/item.htm?id=1234567890",
+      "expected": {
+        "platform": "taobao",
+        "url": "https://item.taobao.com/item.htm?id=1234567890",
+        "price": 89.9,
+        "titleIncludes": "夏季冰感防晒外套",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "name": "taobao-short-link",
+      "input": "手机淘宝分享：夏日凉感床品四件套 券后59元 tb.cn/A1b2C3d4",
+      "expected": {
+        "platform": "taobao",
+        "url": "https://tb.cn/A1b2C3d4",
+        "price": 59,
+        "titleIncludes": "夏日凉感床品四件套",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "name": "taobao-taokouling-style-text",
+      "input": "淘A令：轻薄通勤双肩包 ￥129.00 https://item.taobao.com/item.htm?id=99887766 复制打开淘宝查看",
+      "expected": {
+        "platform": "taobao",
+        "url": "https://item.taobao.com/item.htm?id=99887766",
+        "price": 129,
+        "titleIncludes": "轻薄通勤双肩包",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    }
+  ],
+  "jd_cases": [
+    {
+      "name": "jd-standard-link",
+      "input": "京东商品推荐：无线降噪耳机，到手价￥399.00 https://item.jd.com/100012043978.html",
+      "expected": {
+        "platform": "jd",
+        "url": "https://item.jd.com/100012043978.html",
+        "price": 399,
+        "titleIncludes": "无线降噪耳机",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "name": "jd-short-link",
+      "input": "京东分享给你：大容量空气炸锅 仅售299元 3.cn/2AbCdE",
+      "expected": {
+        "platform": "jd",
+        "url": "https://3.cn/2AbCdE",
+        "price": 299,
+        "titleIncludes": "大容量空气炸锅",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "name": "jd-comma-price",
+      "input": "京东秒杀 高端电视 现价 ¥1,299.00 https://item.jd.com/77889900.html",
+      "expected": {
+        "platform": "jd",
+        "url": "https://item.jd.com/77889900.html",
+        "price": 1299,
+        "titleIncludes": "高端电视",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    }
+  ],
+  "pdd_cases": [
+    {
+      "name": "pdd-standard",
+      "input": "拼多多好货：家用收纳箱 只要39.9元 https://mobile.yangkeduo.com/goods.html?goods_id=55667788",
+      "expected": {
+        "platform": "pdd",
+        "url": "https://mobile.yangkeduo.com/goods.html?goods_id=55667788",
+        "price": 39.9,
+        "titleIncludes": "家用收纳箱",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "name": "pdd-pinduoduo-keyword",
+      "input": "Pinduoduo share: 鲜榨橙汁整箱 ￥29.90 https://mobile.yangkeduo.com/goods2.html?goods_id=88990011",
+      "expected": {
+        "platform": "pdd",
+        "url": "https://mobile.yangkeduo.com/goods2.html?goods_id=88990011",
+        "price": 29.9,
+        "titleIncludes": "鲜榨橙汁整箱",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "name": "pdd-noisy-text",
+      "input": "拼多多红包活动先别管，真正想买的是【厨房湿巾】券后 9.9 元 链接：https://mobile.yangkeduo.com/goods.html?goods_id=112233",
+      "expected": {
+        "platform": "pdd",
+        "url": "https://mobile.yangkeduo.com/goods.html?goods_id=112233",
+        "price": 9.9,
+        "titleIncludes": "厨房湿巾",
+        "minConfidence": 0.78,
+        "ok": true
+      }
+    }
+  ],
+  "xiaohongshu_cases": [
+    {
+      "name": "xhs-standard",
+      "input": "小红书笔记分享：奶油风卧室改造灵感 https://www.xiaohongshu.com/explore/64abc123def4567890 预算 299 元",
+      "expected": {
+        "platform": "xiaohongshu",
+        "url": "https://www.xiaohongshu.com/explore/64abc123def4567890",
+        "price": 299,
+        "titleIncludes": "奶油风卧室改造灵感",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "name": "xhs-short-link",
+      "input": "小红书种草：便携咖啡杯 ☕ xhslink.com/a/AbCDefgH 到手价¥49",
+      "expected": {
+        "platform": "xiaohongshu",
+        "url": "https://xhslink.com/a/AbCDefgH",
+        "price": 49,
+        "titleIncludes": "便携咖啡杯",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "name": "xhs-english-rednote",
+      "input": "RedNote pick: desk setup mat only 59元 https://www.xiaohongshu.com/explore/abc123xyz999",
+      "expected": {
+        "platform": "xiaohongshu",
+        "url": "https://www.xiaohongshu.com/explore/abc123xyz999",
+        "price": 59,
+        "titleIncludes": "desk setup mat",
+        "minConfidence": 0.78,
+        "ok": true
+      }
+    }
+  ],
+  "edge_cases": [
+    {
+      "name": "missing-url",
+      "input": "京东分享：智能台灯 到手价99元",
+      "expected": {
+        "platform": "jd",
+        "url": null,
+        "price": 99,
+        "titleIncludes": "智能台灯",
+        "maxConfidence": 0.7,
+        "ok": true,
+        "errorIncludes": "URL not found"
+      }
+    },
+    {
+      "name": "malformed-url",
+      "input": "拼多多好物 家用拖把 ¥19.9 http//broken-link",
+      "expected": {
+        "platform": "pdd",
+        "url": null,
+        "price": 19.9,
+        "titleIncludes": "家用拖把",
+        "maxConfidence": 0.7,
+        "ok": true,
+        "errorIncludes": "URL not found"
+      }
+    },
+    {
+      "name": "emoji-and-brackets",
+      "input": "【🔥必买】小红书推荐✨ 香薰蜡烛礼盒 ¥79 xhslink.com/a/Zz88Yy",
+      "expected": {
+        "platform": "xiaohongshu",
+        "url": "https://xhslink.com/a/Zz88Yy",
+        "price": 79,
+        "titleIncludes": "香薰蜡烛礼盒",
+        "minConfidence": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "name": "empty-input",
+      "input": "",
+      "expected": {
+        "platform": null,
+        "url": null,
+        "price": null,
+        "title": null,
+        "maxConfidence": 0.2,
+        "ok": false,
+        "errorIncludes": "Input is empty"
+      }
+    }
+  ],
+  "price_variations": [
+    {
+      "name": "yuan-symbol",
+      "input": "淘宝防晒帽 59元 https://item.taobao.com/item.htm?id=111222333",
+      "expected": {
+        "platform": "taobao",
+        "price": 59,
+        "url": "https://item.taobao.com/item.htm?id=111222333",
+        "minConfidence": 0.78,
+        "ok": true
+      }
+    },
+    {
+      "name": "yen-symbol",
+      "input": "京东电热饭盒 ¥79.50 https://item.jd.com/44556677.html",
+      "expected": {
+        "platform": "jd",
+        "price": 79.5,
+        "url": "https://item.jd.com/44556677.html",
+        "minConfidence": 0.78,
+        "ok": true
+      }
+    },
+    {
+      "name": "comma-number",
+      "input": "拼多多按摩椅 券后￥2,499.00 https://mobile.yangkeduo.com/goods.html?goods_id=9988",
+      "expected": {
+        "platform": "pdd",
+        "price": 2499,
+        "url": "https://mobile.yangkeduo.com/goods.html?goods_id=9988",
+        "minConfidence": 0.78,
+        "ok": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+<view class="container">
+  <!-- 顶部提示 -->
+  <view class="header-tip">
+    <text class="tip-emoji">🧊</text>
+    <text class="tip-text">把它关进冷静仓，给冲动降降温</text>
+  </view>
+
+  <!-- 商品信息卡片 -->
+  <view class="form-card">
+    <view class="card-header">
+      <text class="card-title">商品信息</text>
+      <text class="card-subtitle">如实填写，诚实面对自己的欲望</text>
+    </view>
+
+    <view class="autofill-banner" wx:if="{{autofillMessage}}">
+      <text class="autofill-icon">{{autofillSource === 'screenshot' ? '📸' : '✨'}}</text>
+      <view class="autofill-copy">
+        <text class="autofill-title">已帮你省掉一部分录入</text>
+        <text class="autofill-text">{{autofillMessage}}</text>
+      </view>
+    </view>
+
+    <!-- 截图预览 -->
+    <view class="form-group" wx:if="{{screenshotUrl}}">
+      <text class="input-label">商品截图</text>
+      <view class="screenshot-preview" bindtap="previewScreenshot">
+        <image class="screenshot-image" src="{{screenshotUrl}}" mode="aspectFill" />
+        <view class="screenshot-remove" catchtap="removeScreenshot">×</view>
+      </view>
+      <view class="ocr-result-tip" wx:if="{{ocrResult}}">
+        <text class="ocr-emoji">{{ocrResult.failed ? '⚠️' : '✨'}}</text>
+        <text class="ocr-text">{{ocrResult.failed ? ocrResult.message : '已自动识别商品信息，请检查确认'}}</text>
+      </view>
+    </view>
+
+    <!-- 商品名称 -->
+    <view class="form-group">
+      <view class="input-header">
+        <text class="input-label required">商品名称</text>
+        <text class="input-hint">别骗自己哦</text>
+      </view>
+      <input
+        class="form-input"
+        placeholder="比如：那双让你睡不着的球鞋"
+        value="{{title}}"
+        bindinput="onTitleInput"
+        focus="{{focusTarget === 'title'}}"
+        maxlength="100"
+      />
+    </view>
+
+    <!-- 快速录入方式 -->
+    <view class="form-group" wx:if="{{!title}}">
+      <text class="input-label">快速录入</text>
+      <view class="quick-input-options">
+        <view class="quick-option" bindtap="chooseScreenshot">
+          <text class="quick-emoji">📸</text>
+          <text class="quick-label">截图识别</text>
+          <text class="quick-desc">从商品截图提取信息</text>
+        </view>
+        <view class="quick-option" bindtap="pasteFromClipboard">
+          <text class="quick-emoji">📋</text>
+          <text class="quick-label">粘贴链接</text>
+          <text class="quick-desc">从剪贴板读取链接</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="optional-toggle" bindtap="toggleOptionalSection">
+      <view class="optional-toggle-copy">
+        <text class="optional-toggle-title">补充信息</text>
+        <text class="optional-toggle-desc">{{optionalExpanded ? '收起可选项，保持表单简洁' : '展开来源、链接和购买理由等可选项'}}</text>
+      </view>
+      <text class="optional-toggle-icon">{{optionalExpanded ? '▴' : '▾'}}</text>
+    </view>
+
+    <view wx:if="{{optionalExpanded}}">
+      <!-- 来源平台 -->
+      <view class="form-group">
+        <text class="input-label">从哪里看到的</text>
+        <view class="platform-selector">
+          <view
+            class="platform-item {{sourceType === item.value ? 'active' : ''}}"
+            wx:for="{{sourceTypes}}"
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onPlatformSelect"
+          >
+            <text class="platform-emoji">{{item.emoji}}</text>
+            <text class="platform-name">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-group" wx:if="{{sourceUrl || optionalExpanded}}">
+        <view class="input-header">
+          <text class="input-label">商品链接</text>
+          <text class="input-hint">已自动带入来源</text>
+        </view>
+        <input
+          class="form-input"
+          placeholder="商品链接"
+          value="{{sourceUrl}}"
+          bindinput="onSourceUrlInput"
+          maxlength="300"
+        />
+      </view>
+    </view>
+
+    <!-- 价格 -->
+    <view class="form-group">
+      <view class="input-header">
+        <text class="input-label required">价格</text>
+        <text class="input-hint">看到数字冷静一下</text>
+      </view>
+      <view class="price-input-wrap">
+        <text class="price-symbol">¥</text>
+        <input
+          class="form-input price-input"
+          type="digit"
+          placeholder="输入价格"
+          value="{{price}}"
+          bindinput="onPriceInput"
+          focus="{{focusTarget === 'price'}}"
+        />
+      </view>
+    </view>
+
+    <!-- 购买欲等级 -->
+    <view class="form-group">
+      <view class="input-header">
+        <text class="input-label">心动指数</text>
+        <text class="desire-value">{{desireLevel}}级</text>
+      </view>
+      <view class="desire-slider">
+        <text
+          class="desire-level {{desireLevel === item ? 'active' : ''}}"
+          wx:for="{{desireLevels}}"
+          wx:key="*this"
+          data-level="{{item}}"
+          bindtap="onDesireSelect"
+        >
+          {{item === 1 ? '😐' : item === 2 ? '🙂' : item === 3 ? '😍' : item === 4 ? '🤤' : '🤯'}}
+        </text>
+      </view>
+      <text class="desire-desc">{{desireLevel === 1 ? '可有可无' : desireLevel === 2 ? '有点心动' : desireLevel === 3 ? '很想买' : desireLevel === 4 ? '不买睡不着' : '灵魂拷问：真的需要吗？'}}</text>
+    </view>
+
+    <!-- 冷静期天数 -->
+    <view class="form-group">
+      <view class="input-header">
+        <text class="input-label">冷静期</text>
+        <text class="cooldown-value">{{cooldownDays}}天</text>
+      </view>
+      <view class="cooldown-recommendation-card">
+        <view class="cooldown-recommendation-copy">
+          <view class="cooldown-recommendation-title-row">
+            <text class="cooldown-recommendation-title">系统建议</text>
+            <text class="cooldown-risk-badge {{cooldownRecommendationRiskLevel}}">{{cooldownRecommendationRiskLabel}}</text>
+          </view>
+          <text class="cooldown-recommendation-text">{{cooldownRecommendationText}}</text>
+          <text class="cooldown-recommendation-meta">风险分 {{cooldownRecommendationScore}} / 8</text>
+          <text class="cooldown-recommendation-status" wx:if="{{cooldownDays === recommendedCooldownDays}}">
+            当前已按建议设置
+          </text>
+          <text class="cooldown-recommendation-status warn" wx:else>
+            你当前选择了 {{cooldownDays}} 天，短于或不同于建议的 {{recommendedCooldownDays}} 天
+          </text>
+        </view>
+        <button
+          class="cooldown-recommendation-action"
+          bindtap="applyRecommendedCooldown"
+          wx:if="{{cooldownDays !== recommendedCooldownDays}}"
+        >
+          用建议
+        </button>
+      </view>
+      <view class="cooldown-selector">
+        <view
+          class="cooldown-item {{cooldownDays === item ? 'active' : ''}}"
+          wx:for="{{cooldownDaysOptions}}"
+          wx:key="*this"
+          data-days="{{item}}"
+          bindtap="onCooldownSelect"
+        >
+          <text class="cooldown-number">{{item}}</text>
+          <text class="cooldown-unit">天</text>
+        </view>
+      </view>
+      <view class="cooldown-reason-tags" wx:if="{{cooldownRecommendationReasons.length > 0}}">
+        <text
+          class="cooldown-reason-tag"
+          wx:for="{{cooldownRecommendationReasons}}"
+          wx:key="*this"
+        >
+          {{item}}
+        </text>
+      </view>
+    </view>
+
+    <!-- 购买理由 -->
+    <view class="form-group" wx:if="{{optionalExpanded}}">
+      <text class="input-label">为什么想买？（实话实说）</text>
+      <textarea
+        class="form-textarea"
+        placeholder="是为了炫耀？还是因为真的需要？写下来让自己看清楚..."
+        value="{{needReason}}"
+        bindinput="onNeedReasonInput"
+        maxlength="200"
+      />
+      <text class="char-count">{{needReason.length}}/200</text>
+    </view>
+  </view>
+
+  <!-- 灵魂三问卡片 -->
+  <view class="form-card soul-card">
+    <view class="card-header">
+      <text class="card-title">🔥 灵魂三问</text>
+      <text class="card-subtitle">这些问题会帮你冷静下来</text>
+    </view>
+
+    <view
+      class="question-block"
+      wx:for="{{questions}}"
+      wx:key="index"
+    >
+      <view class="question-header">
+        <view class="question-badge">{{index + 1}}</view>
+        <text class="question-text">{{item.text}}</text>
+      </view>
+      <textarea
+        class="question-answer"
+        placeholder="认真回答这个问题..."
+        value="{{item.answer}}"
+        bindinput="onQuestionAnswer"
+        data-index="{{index}}"
+        focus="{{focusTarget === 'question-' + index}}"
+        maxlength="200"
+      />
+      <text class="question-hint {{item.hintType}}">{{item.hint}}</text>
+      <view class="question-quick-replies">
+        <text
+          class="question-chip"
+          wx:for="{{item.quickReplies}}"
+          wx:for-item="reply"
+          wx:for-index="replyIndex"
+          wx:key="*this"
+          data-index="{{index}}"
+          data-value="{{reply}}"
+          bindtap="onQuestionQuickReply"
+        >
+          {{reply}}
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <button
+    class="btn-primary btn-submit"
+    bindtap="submitForm"
+    loading="{{submitting}}"
+    disabled="{{submitting}}"
+  >
+    <text class="btn-emoji">🧊</text>
+    <text class="btn-text">{{submitting ? '正在封印...' : '关进冷静仓'}}</text>
+  </button>
+
+  <view class="form-footer">
+    <text class="footer-text">💡 冷静期内无法购买，给自己一点时间思考</text>
+  </view>
+</view>

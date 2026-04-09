@@ -1,0 +1,331 @@
+/* 最终审判页 - 年轻化设计 */
+
+.container {
+  padding: 30rpx 30rpx 60rpx;
+  background: linear-gradient(180deg, #fafaf9 0%, #f5f5f4 100%);
+  min-height: 100vh;
+}
+
+/* 头部 */
+.header {
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+.header-emoji {
+  font-size: 72rpx;
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+.header-title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 12rpx;
+}
+
+.header-subtitle {
+  display: block;
+  font-size: 26rpx;
+  color: var(--text-tertiary);
+}
+
+/* 商品回顾卡片 */
+.review-card {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border-radius: var(--radius-xl);
+  padding: 36rpx;
+  margin-bottom: 24rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.review-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 300rpx;
+  height: 300rpx;
+  background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  position: relative;
+}
+
+.review-label {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.cooldown-badge {
+  font-size: 22rpx;
+  color: #b45309;
+  background: rgba(255, 255, 255, 0.5);
+  padding: 8rpx 16rpx;
+  border-radius: var(--radius-full);
+}
+
+.item-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1c1917;
+  margin-bottom: 16rpx;
+  position: relative;
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 24rpx;
+  position: relative;
+}
+
+.price-symbol {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #dc2626;
+  margin-right: 8rpx;
+}
+
+.price-value {
+  font-size: 56rpx;
+  font-weight: 800;
+  color: #dc2626;
+}
+
+.divider {
+  height: 2rpx;
+  background: rgba(180, 83, 9, 0.2);
+  margin-bottom: 20rpx;
+}
+
+.review-tip {
+  font-size: 28rpx;
+  color: #92400e;
+  position: relative;
+}
+
+/* 灵魂拷问卡片 */
+.soul-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: var(--shadow-md);
+}
+
+.soul-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 24rpx;
+}
+
+.soul-emoji {
+  font-size: 36rpx;
+}
+
+.soul-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.answer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.answer-item {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 20rpx;
+}
+
+.answer-question {
+  display: block;
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+  margin-bottom: 12rpx;
+}
+
+.answer-content {
+  display: block;
+  font-size: 28rpx;
+  color: var(--text-primary);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* 价格输入卡片 */
+.price-input-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 28rpx;
+  margin-bottom: 32rpx;
+  box-shadow: var(--shadow-md);
+}
+
+.input-label {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 16rpx;
+}
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 0 28rpx;
+  height: 96rpx;
+  margin-bottom: 12rpx;
+}
+
+.input-symbol {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--accent-color);
+  margin-right: 16rpx;
+}
+
+.actual-input {
+  flex: 1;
+  height: 100%;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.input-hint {
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+}
+
+/* 决策区域 */
+.decision-section {
+  margin-bottom: 32rpx;
+}
+
+.decision-title {
+  display: block;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 24rpx;
+}
+
+.decision-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: auto;
+  padding: 28rpx 32rpx;
+  border-radius: var(--radius-lg);
+  margin-bottom: 20rpx;
+  border: none;
+}
+
+.decision-btn::after {
+  border: none;
+}
+
+.btn-no-buy {
+  background: linear-gradient(135deg, #00d4aa 0%, #00b894 100%);
+  box-shadow: 0 12rpx 32rpx rgba(0, 212, 170, 0.4);
+}
+
+.btn-buy {
+  background: var(--bg-secondary);
+  border: 2rpx solid var(--text-muted);
+}
+
+.btn-content {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.btn-emoji {
+  font-size: 48rpx;
+}
+
+.btn-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.btn-label {
+  font-size: 32rpx;
+  font-weight: 700;
+  margin-bottom: 6rpx;
+}
+
+.btn-no-buy .btn-label {
+  color: #ffffff;
+}
+
+.btn-buy .btn-label {
+  color: var(--text-primary);
+}
+
+.btn-desc {
+  font-size: 24rpx;
+}
+
+.btn-no-buy .btn-desc {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.btn-buy .btn-desc {
+  color: var(--text-tertiary);
+}
+
+.btn-arrow {
+  font-size: 40rpx;
+  font-weight: 300;
+}
+
+.btn-no-buy .btn-arrow {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.btn-buy .btn-arrow {
+  color: var(--text-tertiary);
+}
+
+/* 底部提示 */
+.footer-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 24rpx;
+}
+
+.tip-emoji {
+  font-size: 28rpx;
+}
+
+.tip-text {
+  font-size: 26rpx;
+  color: var(--text-tertiary);
+}

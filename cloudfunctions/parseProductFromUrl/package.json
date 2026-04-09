@@ -1,0 +1,9 @@
+{
+  "name": "parseProductFromUrl",
+  "version": "1.0.0",
+  "description": "从电商平台链接解析商品信息",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

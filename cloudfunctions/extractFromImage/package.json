@@ -1,0 +1,9 @@
+{
+  "name": "extractFromImage",
+  "version": "1.0.0",
+  "description": "从商品截图中提取商品信息",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

@@ -1,0 +1,327 @@
+/* 拖拽操作模式样式 - 冷静仓笼子 */
+
+/* 放置区域 - 冷静仓笼子 */
+.drop-zone {
+  margin: 20px 0;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%);
+  border: 3px dashed var(--primary);
+  transition: all 0.3s ease;
+  position: relative;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drop-zone.ready {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+.drop-zone.drag-over {
+  border-color: var(--primary-dark);
+  background: linear-gradient(135deg, #e6fcf8 0%, #fff 100%);
+  transform: scale(1.02);
+  box-shadow: 0 0 30px rgba(0, 212, 170, 0.3);
+}
+
+/* 笼子容器 */
+.cage-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cage-body {
+  width: 140px;
+  height: 140px;
+  background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* 笼子栏杆 */
+.cage-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 8px;
+}
+
+.bar {
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, #999 0%, #666 100%);
+  border-radius: 2px;
+}
+
+/* 笼子门 */
+.cage-door {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 100%;
+  background: linear-gradient(135deg, #ddd 0%, #bbb 100%);
+  border-left: 3px solid #999;
+  transition: transform 0.4s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cage-door.open {
+  transform: translateX(100%);
+}
+
+.cage-door.locked .door-lock {
+  animation: lock-click 0.3s ease;
+}
+
+@keyframes lock-click {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.door-lock {
+  font-size: 24px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+/* 笼子标签 */
+.cage-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.cage-icon {
+  font-size: 28px;
+  animation: float 2s ease-in-out infinite;
+}
+
+/* 拖拽提示 */
+.drop-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.9);
+  padding: 6px 12px;
+  border-radius: 12px;
+  animation: fadeInOut 2s ease-in-out infinite;
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* 笼子抖动动画 */
+.cage-shake {
+  animation: cage-shake 0.5s ease-in-out;
+}
+
+@keyframes cage-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  10% { transform: translateX(-5px) rotate(-3deg); }
+  20% { transform: translateX(5px) rotate(3deg); }
+  30% { transform: translateX(-5px) rotate(-3deg); }
+  40% { transform: translateX(5px) rotate(3deg); }
+  50% { transform: translateX(-3px) rotate(-2deg); }
+  60% { transform: translateX(3px) rotate(2deg); }
+  70% { transform: translateX(-2px) rotate(-1deg); }
+  80% { transform: translateX(2px) rotate(1deg); }
+  90% { transform: translateX(-1px) rotate(-0.5deg); }
+}
+
+/* 可拖拽区域 */
+.draggable-area {
+  margin-top: 24px;
+  padding: 20px;
+  background: linear-gradient(135deg, #fff 0%, #fafafa 100%);
+  border-radius: 20px;
+  border: 2px solid #e5e5e5;
+}
+
+/* 诱惑商品列表 */
+.temptation-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* 诱惑商品卡片 */
+.temptation-card {
+  background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+  border-radius: 16px;
+  padding: 14px;
+  border: 2px solid #e5e5e5;
+  cursor: grab;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  user-select: none;
+}
+
+.temptation-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  border-color: var(--primary);
+}
+
+.temptation-card:active {
+  cursor: grabbing;
+}
+
+.temptation-card.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+  border-color: var(--accent);
+}
+
+.temptation-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.temptation-info {
+  flex: 1;
+}
+
+.temptation-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.temptation-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.temptation-tag {
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: #f0f0f0;
+  padding: 2px 8px;
+  border-radius: 10px;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.drag-handle {
+  font-size: 14px;
+  color: #ccc;
+  cursor: grab;
+  padding: 4px;
+}
+
+/* 拖拽克隆元素 */
+.drag-clone {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.9;
+  transform: rotate(5deg) scale(1.05);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+/* 封印覆盖层 */
+.seal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+  animation: fadeIn 0.3s ease;
+}
+
+.seal-circle {
+  width: 200px;
+  height: 200px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 20px 60px rgba(0, 212, 170, 0.4);
+  animation: seal-pop 0.5s ease;
+}
+
+@keyframes seal-pop {
+  0% { transform: scale(0) rotate(-180deg); }
+  50% { transform: scale(1.1) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.seal-icon {
+  font-size: 48px;
+}
+
+.seal-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+}
+
+.seal-item {
+  font-size: 14px;
+  color: rgba(255,255,255,0.9);
+  text-align: center;
+  padding: 0 20px;
+}
+
+.seal-price {
+  font-size: 24px;
+  font-weight: 800;
+  color: white;
+}
+
+/* 笼子顶部装饰 */
+.cage-top {
+  width: 100px;
+  height: 10px;
+  background: linear-gradient(90deg, #999 0%, #666 50%, #999 100%);
+  border-radius: 5px 5px 0 0;
+}
+
+/* 拖动时的笼子内部效果 */
+.cage-container.has-item .cage-body {
+  background: linear-gradient(135deg, var(--primary-light) 0%, #e6fcf8 100%);
+}
+
+/* 响应式调整 */
+@media (max-width: 380px) {
+  .temptation-list {
+    grid-template-columns: 1fr;
+  }
+
+  .cage-body {
+    width: 120px;
+    height: 120px;
+  }
+}

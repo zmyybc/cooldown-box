@@ -1,0 +1,4 @@
+enum DecisionType {
+  noBuy,
+  buy,
+}

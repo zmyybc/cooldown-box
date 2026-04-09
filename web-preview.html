@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>省钱任意门 - 冷静仓</title>
+    <style>
+        /* ===== CSS Variables ===== */
+        :root {
+            --primary: #00d4aa;
+            --primary-dark: #00b894;
+            --primary-light: #e6fcf8;
+            --accent: #ff6b6b;
+            --accent-light: #ffe0e0;
+            --text: #2d3436;
+            --text-secondary: #636e72;
+            --bg: linear-gradient(135deg, #e0f7fa 0%, #f5f5f5 100%);
+            --card-bg: #fff;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 40px 20px 30px;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 4px 20px rgba(0,212,170,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 28px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+            color: white;
+        }
+
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 32px; font-weight: 800; }
+        .stat-label { font-size: 12px; opacity: 0.9; margin-top: 4px; }
+
+        /* ===== Main Content ===== */
+        .main-content { padding: 20px; max-width: 480px; margin: 0 auto; }
+
+        /* ===== Card Stack ===== */
+        .card-stack {
+            position: relative;
+            width: 100%;
+            height: 420px;
+            margin: 20px auto;
+        }
+
+        .swipe-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            cursor: grab;
+            user-select: none;
+            touch-action: pan-y;
+            border: 2px solid #e5e5e5;
+            transition: transform 0.1s;
+        }
+
+        .swipe-card:active { cursor: grabbing; }
+        .swipe-card.dragging { transition: none; }
+
+        .card-image {
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary-light) 0%, #e6fcf8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            position: relative;
+        }
+
+        .card-content { padding: 20px; }
+
+        .card-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .card-price {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .card-desire {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .desire-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .desire-bars { display: flex; gap: 4px; }
+
+        .desire-bar {
+            width: 20px;
+            height: 8px;
+            background: #e5e5e5;
+            border-radius: 4px;
+        }
+
+        .desire-bar.active {
+            background: linear-gradient(90deg, var(--accent) 0%, #ff4757 100%);
+        }
+
+        /* Swipe Status Indicators */
+        .card-status {
+            position: absolute;
+            top: 30px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.2s;
+            border: 3px solid;
+        }
+
+        .card-status.left {
+            left: 20px;
+            color: #ff4757;
+            border-color: #ff4757;
+            transform: rotate(-15deg);
+        }
+
+        .card-status.right {
+            right: 20px;
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: rotate(15deg);
+        }
+
+        .swipe-card.swiping-left .card-status.left {
+            opacity: 1;
+            transform: rotate(-15deg) scale(1);
+        }
+
+        .swipe-card.swiping-right .card-status.right {
+            opacity: 1;
+            transform: rotate(15deg) scale(1);
+        }
+
+        /* ===== Action Buttons ===== */
+        .quick-actions {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .action-btn span { font-size: 28px; }
+        .action-btn small { font-size: 11px; font-weight: 600; }
+
+        .action-btn.skip {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .action-btn.skip:hover {
+            background: #ff4757;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .action-btn.save {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .action-btn.save:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 212, 170, 0.4);
+        }
+
+        /* ===== Section Title ===== */
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 30px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== Add Item Form ===== */
+        .add-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-group { margin-bottom: 15px; }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .platform-tag {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,212,170,0.3);
+        }
+
+        /* ===== Saved Items List ===== */
+        .items-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .item-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .item-card:hover { transform: translateX(4px); }
+
+        .item-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .item-info { flex: 1; }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .item-meta {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .item-price {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .item-status {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .item-status.cooling {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .item-status.saved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state .icon { font-size: 64px; margin-bottom: 16px; }
+
+        .empty-state p { font-size: 16px; }
+
+        /* ===== Notification ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #333;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .notification.success { background: var(--primary); }
+
+        /* ===== Animations ===== */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in { animation: slideIn 0.4s ease; }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .bounce { animation: bounce 0.5s ease; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 380px) {
+            .card-stack { height: 380px; }
+            .card-image { height: 160px; font-size: 60px; }
+            .card-title { font-size: 20px; }
+            .card-price { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>🚪 省钱任意门</h1>
+        <div class="header-stats">
+            <div class="stat-item">
+                <div class="stat-value" id="savedAmount">¥0</div>
+                <div class="stat-label">已省金额</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="savedCount">0</div>
+                <div class="stat-label">拦截次数</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Swipe Cards Section -->
+        <div class="swipe-section">
+            <div class="card-stack" id="cardStack"></div>
+            
+            <div class="quick-actions">
+                <button class="action-btn skip" onclick="swipeCurrent('left')">
+                    <span>❌</span>
+                    <small>放弃</small>
+                </button>
+                <button class="action-btn save" onclick="swipeCurrent('right')">
+                    <span>💰</span>
+                    <small>存入</small>
+                </button>
+            </div>
+        </div>
+
+        <!-- Add Item Section -->
+        <h2 class="section-title">➕ 添加新诱惑</h2>
+        <div class="add-section">
+            <div class="form-group">
+                <label>商品链接或名称</label>
+                <input type="text" id="productUrl" placeholder="粘贴淘宝/京东链接或输入名称">
+                <div class="platform-tag" id="platformTag"></div>
+            </div>
+            <div class="form-group">
+                <label>价格 (元)</label>
+                <input type="number" id="itemPrice" placeholder="199">
+            </div>
+            <div class="form-group">
+                <label>购买欲等级</label>
+                <select id="desireLevel">
+                    <option value="1">⭐ 有点心动</option>
+                    <option value="2">⭐⭐ 很想买</option>
+                    <option value="3">⭐⭐⭐ 不买睡不着</option>
+                </select>
+            </div>
+            <button class="submit-btn" onclick="addItem()">关入冷静仓</button>
+        </div>
+
+        <!-- Saved Items Section -->
+        <h2 class="section-title">📦 我的冷静仓</h2>
+        <div class="items-list" id="itemsList"></div>
+    </main>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // ===== Data =====
+        const PRESET_PRODUCTS = [
+            { name: "AirPods Pro 2", price: 1899, icon: "🎧", tag: "数码", desire: 3 },
+            { name: "机械键盘 Keychron", price: 568, icon: "⌨️", tag: "数码", desire: 2 },
+            { name: "网红空气炸锅", price: 299, icon: "🍳", tag: "家电", desire: 2 },
+            { name: "限量款手办", price: 899, icon: "🎎", tag: "潮玩", desire: 3 },
+            { name: "瑜伽垫套装", price: 158, icon: "🧘", tag: "运动", desire: 1 },
+            { name: "Kindle Paperwhite", price: 1099, icon: "📚", tag: "数码", desire: 2 },
+            { name: "咖啡机", price: 1299, icon: "☕", tag: "家电", desire: 2 },
+            { name: "Switch游戏卡", price: 350, icon: "🎮", tag: "游戏", desire: 3 }
+        ];
+
+        const PLATFORM_PATTERNS = [
+            { name: "淘宝", id: "taobao", regex: /(https?:\\/\\/[\w.-]*(?:taobao|tmall)\.[\w.-]+)/i, icon: "🍑" },
+            { name: "京东", id: "jd", regex: /(https?:\\/\\/[\w.-]*jd\.[\w.-]+)/i, icon: "🐕" },
+            { name: "拼多多", id: "pdd", regex: /(https?:\\/\\/[\w.-]*pinduoduo\.[\w.-]+)/i, icon: "🎁" },
+            { name: "小红书", id: "xhs", regex: /(https?:\\/\\/[\w.-]*xiaohongshu\.[\w.-]+)/i, icon: "📕" }
+        ];
+
+        // ===== State =====
+        let items = JSON.parse(localStorage.getItem("cooldownItems") || "[]");
+        let currentIndex = 0;
+        let savedAmount = parseInt(localStorage.getItem("savedAmount") || "0");
+        let savedCount = parseInt(localStorage.getItem("savedCount") || "0");
+
+        // ===== Initialization =====
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStats();
+            renderCards();
+            renderItemsList();
+            setupClipboardDetection();
+        });
+
+        // ===== Stats =====
+        function updateStats() {
+            document.getElementById('savedAmount').textContent = '¥' + savedAmount.toLocaleString();
+            document.getElementById('savedCount').textContent = savedCount;
+        }
+
+        // ===== Card Rendering =====
+        function renderCards() {
+            const stack = document.getElementById('cardStack');
+            stack.innerHTML = '';
+
+            const remaining = PRESET_PRODUCTS.slice(currentIndex, currentIndex + 3);
+            
+            remaining.forEach((product, idx) => {
+                const card = createCardElement(product, idx);
+                stack.appendChild(card);
+            });
+
+            if (remaining.length === 0) {
+                stack.innerHTML = '<div class="empty-state"><div class="icon">🎉</div><p>今日已处理完所有诱惑！</p></div>';
+            }
+        }
+
+        function createCardElement(product, index) {
+            const card = document.createElement('div');
+            card.className = 'swipe-card';
+            card.style.zIndex = 100 - index;
+            card.style.transform = `scale(${1 - index * 0.05}) translateY(${index * 10}px)`;
+            card.dataset.index = index;
+
+            const desireBars = Array(3).fill(0).map((_, i) => 
+                `<div class="desire-bar ${i < product.desire ? 'active' : ''}"></div>`
+            ).join('');
+
+            card.innerHTML = `
+                <div class="card-status left">SKIP</div>
+                <div class="card-status right">SAVE</div>
+                <div class="card-image">${product.icon}</div>
+                <div class="card-content">
+                    <span class="card-tag">${product.tag}</span>
+                    <h3 class="card-title">${product.name}</h3>
+                    <div class="card-price">¥${product.price}</div>
+                    <div class="card-desire">
+                        <span class="desire-label">购买欲:</span>
+                        <div class="desire-bars">${desireBars}</div>
+                    </div>
+                </div>
+            `;
+
+            setupSwipeHandlers(card);
+            return card;
+        }
+
+        // ===== Swipe Handlers =====
+        function setupSwipeHandlers(card) {
+            let startX = 0;
+            let currentX = 0;
+            let isDragging = false;
+
+            const onStart = (e) => {
+                isDragging = true;
+                startX = (e.touches ? e.touches[0] : e).clientX;
+                card.classList.add('dragging');
+            };
+
+            const onMove = (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                currentX = (e.touches ? e.touches[0] : e).clientX - startX;
+                
+                const rotation = currentX * 0.05;
+                card.style.transform = `translateX(${currentX}px) rotate(${rotation}deg)`;
+
+                card.classList.toggle('swiping-left', currentX < -50);
+                card.classList.toggle('swiping-right', currentX > 50);
+            };
+
+            const onEnd = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                card.classList.remove('dragging');
+
+                if (currentX < -100) {
+                    completeSwipe(card, 'left');
+                } else if (currentX > 100) {
+                    completeSwipe(card, 'right');
+                } else {
+                    card.style.transform = '';
+                    card.classList.remove('swiping-left', 'swiping-right');
+                }
+                currentX = 0;
+            };
+
+            card.addEventListener('mousedown', onStart);
+            card.addEventListener('touchstart', onStart, { passive: true });
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('touchmove', onMove, { passive: false });
+            document.addEventListener('mouseup', onEnd);
+            document.addEventListener('touchend', onEnd);
+        }
+
+        function swipeCurrent(direction) {
+            const cards = document.querySelectorAll('.swipe-card');
+            if (cards.length === 0) return;
+            
+            const card = cards[0];
+            const xOffset = direction === 'left' ? -400 : 400;
+            const rotation = direction === 'left' ? -30 : 30;
+            
+            card.style.transition = 'transform 0.3s ease';
+            card.style.transform = `translateX(${xOffset}px) rotate(${rotation}deg)`;
+            
+            setTimeout(() => completeSwipe(card, direction), 300);
+        }
+
+        function completeSwipe(card, direction) {
+            const product = PRESET_PRODUCTS[currentIndex];
+            
+            if (direction === 'right' && product) {
+                addToCooldown(product);
+                showNotification(`✅ ${product.name} 已关入冷静仓`, 'success');
+            } else if (product) {
+                showNotification(`❌ 已放弃 ${product.name}`);
+            }
+            
+            currentIndex++;
+            renderCards();
+        }
+
+        // ===== Items Management =====
+        function addToCooldown(product) {
+            const item = {
+                id: Date.now(),
+                name: product.name,
+                price: product.price,
+                icon: product.icon,
+                tag: product.tag,
+                addedAt: new Date().toISOString(),
+                status: 'cooling'
+            };
+            
+            items.unshift(item);
+            localStorage.setItem('cooldownItems', JSON.stringify(items));
+            renderItemsList();
+        }
+
+        function addItem() {
+            const url = document.getElementById('productUrl').value.trim();
+            const price = parseFloat(document.getElementById('itemPrice').value);
+            const desire = parseInt(document.getElementById('desireLevel').value);
+
+            if (!url || !price) {
+                showNotification('请填写商品信息和价格');
+                return;
+            }
+
+            const platform = parseProductLink(url);
+            const name = platform ? extractProductName(url) || '未知商品' : url.substring(0, 20);
+
+            const item = {
+                id: Date.now(),
+                name: name,
+                price: price,
+                icon: platform ? platform.platform.icon : '📦',
+                tag: platform ? platform.platform.name : '其他',
+                desire: desire,
+                addedAt: new Date().toISOString(),
+                status: 'cooling'
+            };
+
+            items.unshift(item);
+            localStorage.setItem('cooldownItems', JSON.stringify(items));
+            
+            // Update stats
+            savedAmount += Math.floor(price);
+            savedCount++;
+            localStorage.setItem('savedAmount', savedAmount);
+            localStorage.setItem('savedCount', savedCount);
+            updateStats();
+
+            // Reset form
+            document.getElementById('productUrl').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('platformTag').style.display = 'none';
+
+            renderItemsList();
+            showNotification('✅ 已关入冷静仓，7天后进行最终审判', 'success');
+        }
+
+        function renderItemsList() {
+            const list = document.getElementById('itemsList');
+            
+            if (items.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>冷静仓空空如也</p></div>';
+                return;
+            }
+
+            list.innerHTML = items.map(item => `
+                <div class="item-card animate-in">
+                    <div class="item-icon">${item.icon}</div>
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-meta">${item.tag} · ${formatDate(item.addedAt)}</div>
+                    </div>
+                    <div class="item-price">¥${item.price}</div>
+                    <span class="item-status ${item.status}">${item.status === 'cooling' ? '冷静中' : '已省下'}</span>
+                </div>
+            `).join('');
+        }
+
+        // ===== Clipboard Detection =====
+        function setupClipboardDetection() {
+            const urlInput = document.getElementById('productUrl');
+            urlInput.addEventListener('input', (e) => {
+                const text = e.target.value;
+                if (text.length > 10) {
+                    const result = parseProductLink(text);
+                    if (result) {
+                        showPlatformTag(result);
+                        const price = extractPrice(text);
+                        if (price && !document.getElementById('itemPrice').value) {
+                            document.getElementById('itemPrice').value = price;
+                        }
+                    }
+                }
+            });
+        }
+
+        function parseProductLink(text) {
+            for (const platform of PLATFORM_PATTERNS) {
+                const match = text.match(platform.regex);
+                if (match) return { platform, url: match[0] };
+            }
+            return null;
+        }
+
+        function showPlatformTag(result) {
+            const tag = document.getElementById('platformTag');
+            tag.style.display = 'inline-flex';
+            tag.innerHTML = `${result.platform.icon} ${result.platform.name}链接已识别`;
+        }
+
+        function extractPrice(text) {
+            const patterns = [
+                /[¥￥]\s*(\d{1,6}(?:\.\d{1,2})?)/,
+                /(\d{1,6}(?:\.\d{1,2})?)\s*元/,
+                /价格[：:]\s*(\d{1,6}(?:\.\d{1,2})?)/i
+            ];
+            for (const pattern of patterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    const price = parseFloat(match[1]);
+                    if (price > 0 && price < 1000000) return price;
+                }
+            }
+            return null;
+        }
+
+        function extractProductName(url) {
+            try {
+                const urlObj = new URL(url);
+                const params = new URLSearchParams(urlObj.search);
+                const name = params.get('title') || params.get('name');
+                if (name) return decodeURIComponent(name).substring(0, 50);
+            } catch (e) {}
+            return null;
+        }
+
+        // ===== Utilities =====
+        function showNotification(msg, type = '') {
+            const notif = document.getElementById('notification');
+            notif.textContent = msg;
+            notif.className = 'notification ' + type;
+            setTimeout(() => notif.classList.add('show'), 10);
+            setTimeout(() => notif.classList.remove('show'), 2500);
+        }
+
+        function formatDate(iso) {
+            const d = new Date(iso);
+            return `${d.getMonth()+1}月${d.getDate()}日`;
+        }
+    </script>
+</body>
+</html>

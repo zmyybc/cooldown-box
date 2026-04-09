@@ -1,0 +1,101 @@
+<view class="container">
+  <!-- 加载状态 -->
+  <view class="loading" wx:if="{{loading}}">
+    <text class="loading-emoji">🧊</text>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <block wx:if="{{!loading && item}}">
+    <!-- 状态大卡片 -->
+    <view class="status-hero {{item.status}}">
+      <view class="status-glow"></view>
+      <view class="status-content">
+        <text class="status-emoji">{{getStatusEmoji(item.status)}}</text>
+        <text class="status-title">{{getStatusText(item.status)}}</text>
+        <view class="countdown-wrap" wx:if="{{item.status === 'COOLING'}}">
+          <text class="countdown-label">冷静倒计时</text>
+          <text class="countdown-value">{{remainingTime}}</text>
+        </view>
+        <view class="judgment-hint" wx:if="{{item.status === 'PENDING_JUDGMENT'}}" bindtap="goToJudgment">
+          <text class="hint-text">⚡ 时间到了，做出你的选择 →</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 商品卡片 -->
+    <view class="item-card">
+      <view class="card-header">
+        <view class="source-badge">
+          <text class="badge-emoji">{{item.sourceType === 'taobao' ? '🍑' : item.sourceType === 'jd' ? '🐕' : item.sourceType === 'xiaohongshu' ? '📕' : '🛍️'}}</text>
+        </view>
+        <view class="header-content">
+          <text class="item-title">{{item.title}}</text>
+          <text class="item-date">{{formatDate(item.createdAt)}} 加入冷静仓</text>
+        </view>
+      </view>
+
+      <view class="price-section">
+        <text class="price-label">价格</text>
+        <view class="price-wrap">
+          <text class="price-symbol">¥</text>
+          <text class="price-value">{{item.price}}</text>
+        </view>
+      </view>
+
+      <view class="meta-grid">
+        <view class="meta-item">
+          <text class="meta-label">冷静期</text>
+          <text class="meta-value">{{item.cooldownDays}} 天</text>
+        </view>
+        <view class="meta-item">
+          <text class="meta-label">心动指数</text>
+          <view class="hearts">
+            <text wx:for="{{item.desireLevel}}" wx:key="index" class="heart">💚</text>
+            <text wx:for="{{5 - item.desireLevel}}" wx:key="index" class="heart empty">🤍</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 冷静期提示 -->
+    <view class="tip-card" wx:if="{{item.status === 'COOLING'}}">
+      <view class="tip-header">
+        <text class="tip-icon">💡</text>
+        <text class="tip-title">冷静一下</text>
+      </view>
+      <text class="tip-content">距离冷静期结束还有 {{remainingTime}}。这段时间里，不妨问问自己：我真的需要它吗？</text>
+    </view>
+
+    <!-- 灵魂三问 -->
+    <view class="questions-card">
+      <view class="card-title-wrap">
+        <text class="card-emoji">🔥</text>
+        <text class="card-title">当时的回答</text>
+      </view>
+
+      <view class="question-list">
+        <view class="question-item" wx:for="{{item.questionAnswers}}" wx:key="index">
+          <view class="question-header">
+            <view class="question-num">{{index + 1}}</view>
+            <text class="question-text">{{item.questionText}}</text>
+          </view>
+          <view class="answer-box">
+            <text class="answer-text">{{item.answerText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 决策结果 -->
+    <view class="result-card {{item.decision}}" wx:if="{{item.decision}}">
+      <view class="result-header">
+        <text class="result-emoji">{{item.decision === 'NO_BUY' ? '🎉' : '🛒'}}</text>
+        <text class="result-title">{{item.decision === 'NO_BUY' ? '想通了，不买了' : '决定购买'}}</text>
+      </view>
+      <view class="result-body" wx:if="{{item.decision === 'NO_BUY'}}">
+        <text class="saved-amount">成功省下 ¥{{item.savedAmount}}</text>
+        <text class="result-desc">明智的选择！这笔钱可以用在更有价值的地方。</text>
+      </view>
+    </view>
+  </block>
+</view>

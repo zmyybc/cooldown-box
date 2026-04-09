@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "name": "cooldown-box",
+  "public": true,
+  "github": {
+    "enabled": false
+  }
+}

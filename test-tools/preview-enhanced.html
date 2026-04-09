@@ -1,0 +1,3591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>省钱任意门 · 冷静仓预览</title>
+  <style>
+    :root {
+      --primary: #00d4aa;
+      --primary-dark: #00b894;
+      --primary-light: #e6fcf8;
+      --sky-soft: #eaf4ff;
+      --lavender-soft: #f1edff;
+      --mint-soft: #e9fbf4;
+      --accent: #ff6b6b;
+      --warm: #ffd369;
+      --bg: #fafaf9;
+      --card: #ffffff;
+      --text: #1c1917;
+      --text-secondary: #57534e;
+      --text-tertiary: #a8a29e;
+      --shadow: 0 16px 40px rgba(28, 25, 23, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top left, rgba(0, 212, 170, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(255, 107, 107, 0.12), transparent 28%),
+        linear-gradient(180deg, #fefefe 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 22px 14px 34px;
+      overscroll-behavior-y: contain;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: calc(100vh - 44px);
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 34px;
+      box-shadow: 0 28px 80px rgba(28, 25, 23, 0.12);
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .app {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .pull-indicator {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translate(-50%, -20px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      color: var(--text-secondary);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 7;
+    }
+
+    .pull-indicator.active {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .pull-indicator.ready {
+      color: var(--primary-dark);
+    }
+
+    .quote-banner {
+      margin: 4px 0 14px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.16), rgba(255, 255, 255, 0.92));
+      color: var(--text);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      line-height: 1.45;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .quote-icon {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.86);
+      font-size: 18px;
+    }
+
+    .mascot {
+      position: absolute;
+      right: 16px;
+      top: 108px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      pointer-events: none;
+      transition: transform 0.35s ease, top 0.35s ease, right 0.35s ease;
+    }
+
+    .mascot-body {
+      width: 68px;
+      height: 68px;
+      border-radius: 24px 24px 28px 28px;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.9), transparent 32%),
+        linear-gradient(180deg, rgba(255,255,255,0.98), rgba(0, 212, 170, 0.12)),
+        rgba(230, 252, 248, 0.9);
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: 0 18px 34px rgba(0, 212, 170, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      animation: mascotFloat 3.8s ease-in-out infinite;
+      position: relative;
+    }
+
+    .mascot.is-celebrating .mascot-body {
+      animation: mascotBounce 0.85s ease infinite;
+    }
+
+    .mascot-bubble {
+      max-width: 186px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 16px 16px 4px 16px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-secondary);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .mascot-bubble strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .view {
+      display: none;
+      padding: 22px 18px 104px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .view.slide-in-left {
+      animation: slideInLeft 0.32s ease;
+    }
+
+    .view.slide-in-right {
+      animation: slideInRight 0.32s ease;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .topbar h1, .topbar h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .icon-btn, .ghost-btn, .primary-btn, .decision-btn, .nav-item, .heart-toggle, .chip-btn, .journal-option {
+      border: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.2s ease, filter 0.2s ease;
+    }
+
+    .icon-btn, .ghost-btn {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      font-size: 19px;
+    }
+
+    .pressable {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pressable::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255,255,255,0.35), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      pointer-events: none;
+    }
+
+    .pressable:active {
+      transform: scale(0.97);
+      filter: brightness(0.98);
+    }
+
+    .pressable:active::after {
+      opacity: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .hero-card {
+      background:
+        linear-gradient(135deg, rgba(0, 212, 170, 0.12), rgba(0, 212, 170, 0.04)),
+        var(--card);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      right: -24px;
+      top: -28px;
+      border-radius: 50%;
+      background: rgba(0, 212, 170, 0.08);
+      animation: float 4.8s ease-in-out infinite;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .mini-stat span {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .coolness-meter {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.78);
+      position: relative;
+      z-index: 1;
+    }
+
+    .coolness-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(0, 212, 170, 0.12);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border-radius: 18px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 14px 30px rgba(0, 212, 170, 0.28);
+    }
+
+    .primary-btn.pulse {
+      animation: pulse 2.4s infinite;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 2px 12px;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .section-head span {
+      color: var(--text-tertiary);
+      font-size: 12px;
+    }
+
+    .item-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .item-card {
+      border-radius: var(--radius-lg);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 42px rgba(28, 25, 23, 0.1);
+    }
+
+    .item-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -40px auto;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, rgba(0, 212, 170, 0.08), transparent 70%);
+    }
+
+    .item-top, .item-bottom, .row-between {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .item-top {
+      margin-bottom: 12px;
+      align-items: flex-start;
+    }
+
+    .item-title {
+      margin: 6px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .meta {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .price {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-cooling { background: var(--primary-light); color: var(--primary-dark); }
+    .status-judging { background: rgba(255, 107, 107, 0.12); color: var(--accent); }
+    .status-abandoned { background: rgba(28, 25, 23, 0.08); color: var(--text-secondary); }
+    .status-bought { background: rgba(255, 211, 105, 0.2); color: #a16207; }
+
+    .countdown {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .hearts {
+      font-size: 15px;
+      letter-spacing: 2px;
+      display: inline-flex;
+      gap: 2px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .heart-toggle {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+      line-height: 1;
+      border-radius: 10px;
+    }
+
+    .heart-toggle.is-pulsing {
+      animation: heartPulse 0.45s ease;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-state .emoji {
+      font-size: 54px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      border: 1px solid rgba(168, 162, 158, 0.25);
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-size: 15px;
+      color: var(--text);
+      background: rgba(250, 250, 249, 0.8);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .input:focus, .textarea:focus, .option-pill.selected, .select-tile.selected, .journal-option.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(0, 212, 170, 0.12);
+      background: #fff;
+    }
+
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .input-group .input {
+      padding-left: 34px;
+    }
+
+    .pill-grid, .tile-grid, .journal-grid, .chip-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .pill-grid, .journal-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .tile-grid {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .chip-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .option-pill, .select-tile, .journal-option, .chip-btn {
+      border: 1px solid rgba(168, 162, 158, 0.25);
+      background: rgba(255, 255, 255, 0.84);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .option-pill small, .select-tile small, .journal-option small {
+      display: block;
+      color: var(--text-tertiary);
+      margin-top: 5px;
+      font-size: 11px;
+    }
+
+    .qa-card {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(250, 250, 249, 0.95);
+      margin-bottom: 10px;
+    }
+
+    .qa-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .detail-hero {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .detail-emoji {
+      width: 74px;
+      height: 74px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      font-size: 40px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.7);
+    }
+
+    .detail-grid, .comparison-grid, .checkin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .detail-stat, .comparison-card, .checkin-card {
+      background: rgba(250, 250, 249, 0.95);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .detail-stat span, .comparison-card span, .checkin-card span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+    }
+
+    .comparison-card strong, .checkin-card strong {
+      line-height: 1.45;
+      display: block;
+    }
+
+    .judgment-actions {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .decision-btn {
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .decision-buy {
+      background: linear-gradient(135deg, #d6d3d1, #78716c);
+      color: white;
+    }
+
+    .decision-skip {
+      background: linear-gradient(135deg, var(--primary), #36d399);
+      color: white;
+      box-shadow: 0 16px 28px rgba(0, 212, 170, 0.22);
+    }
+
+    .save-amount {
+      font-size: 36px;
+      font-weight: 900;
+      margin: 10px 0 6px;
+      letter-spacing: -0.05em;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stats-row .detail-stat {
+      text-align: center;
+    }
+
+    .milestone {
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(168, 162, 158, 0.18);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), #5ae7c9);
+      transition: width 0.5s ease;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: rgba(0, 212, 170, 0.25);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 14px;
+      padding-left: 14px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 6px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 5px rgba(0, 212, 170, 0.14);
+    }
+
+    .timeline-item small {
+      display: block;
+      color: var(--text-tertiary);
+      margin-bottom: 4px;
+    }
+
+    .journal-panel {
+      border: 1px solid rgba(0, 212, 170, 0.14);
+      background:
+        linear-gradient(180deg, rgba(0, 212, 170, 0.08), rgba(255,255,255,0.98)),
+        var(--card);
+    }
+
+    .journal-panel textarea {
+      min-height: 84px;
+    }
+
+    .add-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .add-tab {
+      border: 1px solid rgba(168, 162, 158, 0.22);
+      background: rgba(255, 255, 255, 0.84);
+      border-radius: 18px;
+      padding: 14px 12px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .add-tab.active {
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.14), rgba(255, 255, 255, 0.98));
+      color: var(--primary-dark);
+      border-color: rgba(0, 212, 170, 0.26);
+      box-shadow: 0 14px 28px rgba(0, 212, 170, 0.12);
+    }
+
+    .sample-button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sample-btn {
+      border: 1px solid rgba(168, 162, 158, 0.18);
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      box-shadow: 0 10px 18px rgba(28, 25, 23, 0.06);
+    }
+
+    .share-parser-card {
+      background:
+        linear-gradient(180deg, rgba(233, 251, 244, 0.95), rgba(255,255,255,0.98)),
+        var(--card);
+      border: 1px solid rgba(0, 212, 170, 0.16);
+      animation: fadeUpSoft 0.35s ease;
+    }
+
+    .share-parser-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .share-parser-head h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .share-parser-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 107, 107, 0.12);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .share-result {
+      margin-top: 14px;
+      border-radius: 22px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(234, 244, 255, 0.94));
+      border: 1px solid rgba(0, 212, 170, 0.14);
+      box-shadow: 0 16px 30px rgba(0, 212, 170, 0.08);
+      animation: fadeUpSoft 0.35s ease;
+    }
+
+    .share-result.placeholder {
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.72);
+      box-shadow: none;
+    }
+
+    .share-result-top {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .share-platform-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.14), rgba(255, 107, 107, 0.12));
+      font-size: 34px;
+      flex: none;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.84);
+    }
+
+    .share-platform-copy strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .confidence-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .confidence-bar {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(168, 162, 158, 0.16);
+    }
+
+    .confidence-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--warm), var(--primary));
+      transition: width 0.25s ease;
+    }
+
+    .share-result-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .share-result-item {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.84);
+      border: 1px solid rgba(168, 162, 158, 0.14);
+    }
+
+    .share-result-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .share-result-item strong,
+    .share-result-item a {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .share-result-item a {
+      color: var(--primary-dark);
+      text-decoration: none;
+    }
+
+    .quick-add-row {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .quick-add-row .primary-btn {
+      margin: 0;
+    }
+
+    .floating-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      min-width: 220px;
+      max-width: min(92vw, 360px);
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(28, 25, 23, 0.92);
+      color: white;
+      box-shadow: 0 18px 40px rgba(28, 25, 23, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 20;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .floating-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .modal-shell {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(28, 25, 23, 0.28);
+      backdrop-filter: blur(8px);
+      z-index: 18;
+    }
+
+    .modal-shell.show {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-card {
+      width: min(100%, 390px);
+      border-radius: 28px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.98), rgba(233, 251, 244, 0.98));
+      box-shadow: 0 24px 60px rgba(28, 25, 23, 0.18);
+      padding: 20px;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .journal-prompt {
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    .impulse-flames {
+      font-size: 22px;
+      letter-spacing: 3px;
+    }
+
+    .achievement-ribbon {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 211, 105, 0.25);
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .event-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .floating-save {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, 0);
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      text-shadow: 0 8px 22px rgba(0, 212, 170, 0.2);
+      animation: floatSave 1.8s ease forwards;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 16px;
+      border-radius: 6px;
+      opacity: 0.95;
+      animation: confettiFall 1.6s ease-out forwards;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      animation: sparkleBurst 1.4s ease forwards;
+      opacity: 0;
+    }
+
+    .sparkle::before,
+    .sparkle::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 46%, rgba(255, 211, 105, 0.95) 46%, rgba(255, 211, 105, 0.95) 54%, transparent 54%),
+        linear-gradient(0deg, transparent 46%, rgba(255, 211, 105, 0.95) 46%, rgba(255, 211, 105, 0.95) 54%, transparent 54%);
+    }
+
+    .sparkle::after {
+      transform: rotate(45deg);
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px 14px 18px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(168, 162, 158, 0.15);
+      z-index: 5;
+    }
+
+    .nav-item {
+      background: transparent;
+      border-radius: 18px;
+      padding: 10px 6px;
+      color: var(--text-tertiary);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 20px;
+    }
+
+    .nav-item.active {
+      background: rgba(0, 212, 170, 0.12);
+      color: var(--primary-dark);
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .guide-card {
+      background:
+        linear-gradient(180deg, rgba(234, 244, 255, 0.95), rgba(255,255,255,0.98));
+      border: 1px solid rgba(141, 171, 255, 0.18);
+      overflow: hidden;
+      animation: fadeUpSoft 0.45s ease;
+    }
+
+    .guide-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .guide-toggle-main {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .guide-toggle-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(173, 216, 255, 0.65), rgba(199, 240, 227, 0.9));
+      font-size: 22px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.65);
+    }
+
+    .guide-toggle h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .guide-chevron {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.75);
+      color: var(--primary-dark);
+      transition: transform 0.2s ease;
+      flex: none;
+    }
+
+    .guide-card.expanded .guide-chevron {
+      transform: rotate(180deg);
+    }
+
+    .guide-body {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.35s ease, opacity 0.25s ease, margin-top 0.25s ease;
+    }
+
+    .guide-card.expanded .guide-body {
+      max-height: 2600px;
+      opacity: 1;
+      margin-top: 16px;
+    }
+
+    .guide-headline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .guide-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4c6a8a;
+      background: rgba(255,255,255,0.82);
+    }
+
+    .reason-progress-card {
+      border-radius: 18px;
+      padding: 14px;
+      background: linear-gradient(135deg, rgba(241, 237, 255, 0.95), rgba(233, 251, 244, 0.95));
+      margin-bottom: 16px;
+    }
+
+    .reason-progress-card .meta {
+      margin-top: 6px;
+    }
+
+    .reason-summary {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .reason-category {
+      margin-bottom: 16px;
+      animation: fadeUpSoft 0.45s ease both;
+    }
+
+    .reason-category-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .reason-category-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.84);
+      font-size: 18px;
+    }
+
+    .reason-category-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .reason-card-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .reason-card {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      width: 100%;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(140, 151, 173, 0.16);
+      background: rgba(255,255,255,0.84);
+      text-align: left;
+      color: var(--text);
+      box-shadow: 0 10px 22px rgba(76, 89, 112, 0.06);
+    }
+
+    .reason-card.selected {
+      border-color: rgba(0, 184, 148, 0.38);
+      box-shadow: 0 14px 30px rgba(0, 212, 170, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .reason-card.favorite {
+      outline: 2px solid rgba(255, 211, 105, 0.45);
+    }
+
+    .reason-card.sky { background: linear-gradient(135deg, rgba(234, 244, 255, 0.98), rgba(255,255,255,0.92)); }
+    .reason-card.lavender { background: linear-gradient(135deg, rgba(241, 237, 255, 0.98), rgba(255,255,255,0.92)); }
+    .reason-card.mint { background: linear-gradient(135deg, rgba(233, 251, 244, 0.98), rgba(255,255,255,0.92)); }
+
+    .reason-card-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .reason-card-copy strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+
+    .reason-card-copy span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .reason-actions {
+      display: grid;
+      gap: 8px;
+      flex: none;
+    }
+
+    .reason-mini-btn {
+      min-width: 56px;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.92);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 16px rgba(28, 25, 23, 0.06);
+    }
+
+    .reason-mini-btn.active {
+      background: rgba(0, 212, 170, 0.14);
+      color: var(--primary-dark);
+    }
+
+    .checklist-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .checklist-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(168, 162, 158, 0.16);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .checklist-item.done {
+      border-color: rgba(0, 184, 148, 0.28);
+      box-shadow: 0 12px 24px rgba(0, 212, 170, 0.12);
+    }
+
+    .checklist-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 212, 170, 0.12);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 800;
+      flex: none;
+    }
+
+    .checklist-copy strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .checklist-copy span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .decision-reflection {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(234, 244, 255, 0.95), rgba(241, 237, 255, 0.95));
+    }
+
+    .decision-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .decision-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.88);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .decision-pill.active {
+      background: rgba(0, 212, 170, 0.14);
+      color: var(--primary-dark);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(10px); }
+    }
+
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(9px) rotate(1deg); }
+    }
+
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(8px) scale(0.96); }
+      50% { transform: translateY(-6px) scale(1.02); }
+      75% { transform: translateY(2px) scale(0.99); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 14px 30px rgba(0, 212, 170, 0.28); }
+      50% { box-shadow: 0 18px 36px rgba(0, 212, 170, 0.4); }
+    }
+
+    @keyframes heartPulse {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(240px) rotate(400deg); opacity: 0; }
+    }
+
+    @keyframes floatSave {
+      0% { opacity: 0; transform: translate(-50%, 18px) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -90px) scale(1.04); }
+    }
+
+    @keyframes sparkleBurst {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(4) rotate(100deg); }
+    }
+
+    @keyframes fadeUpSoft {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .pill-grid, .journal-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .tile-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .chip-grid,
+      .stats-grid,
+      .stats-row,
+      .detail-grid,
+      .comparison-grid,
+      .checkin-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mascot {
+        right: 10px;
+      }
+
+      .mascot-bubble {
+        max-width: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-shell" id="phone-shell">
+    <div class="pull-indicator" id="pull-indicator" aria-hidden="true">下拉刷新冷静值</div>
+    <div class="event-layer" id="event-layer" aria-hidden="true"></div>
+    <div class="mascot" id="mascot" aria-live="polite">
+      <div class="mascot-bubble" id="mascot-bubble">
+        <strong>冰块搭子</strong>
+        <span id="mascot-message">先把冲动放进冷静仓，我陪你一起等。</span>
+      </div>
+      <div class="mascot-body" id="mascot-body" aria-hidden="true">🧊</div>
+    </div>
+    <div class="app">
+      <section class="view active" id="view-home"></section>
+      <section class="view" id="view-add"></section>
+      <section class="view" id="view-detail"></section>
+      <section class="view" id="view-judgment"></section>
+      <section class="view" id="view-achievements"></section>
+
+      <nav class="bottom-nav" id="bottom-nav">
+        <button class="nav-item pressable active" data-nav="home">
+          <span class="nav-icon">🧊</span>
+          <span>冷静仓</span>
+        </button>
+        <button class="nav-item pressable" data-nav="add">
+          <span class="nav-icon">➕</span>
+          <span>添加</span>
+        </button>
+        <button class="nav-item pressable" data-nav="judgment">
+          <span class="nav-icon">⚖️</span>
+          <span>审判</span>
+        </button>
+        <button class="nav-item pressable" data-nav="achievements">
+          <span class="nav-icon">🏆</span>
+          <span>成就</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="modal-shell" id="share-confirm-modal" aria-hidden="true"></div>
+  <div class="floating-toast" id="app-toast" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "cooldown-box-preview-data";
+    const SOUL_QUESTIONS = [
+      "如果明天涨价 20%，你还会买吗？",
+      "你家里有没有功能重复的东西？",
+      "三天后你希望感谢现在克制的自己吗？"
+    ];
+
+    const PLATFORM_OPTIONS = [
+      { value: "taobao", label: "淘宝", emoji: "🍑" },
+      { value: "jd", label: "京东", emoji: "🐕" },
+      { value: "pdd", label: "拼多多", emoji: "🟠" },
+      { value: "xiaohongshu", label: "小红书", emoji: "📕" },
+      { value: "manual", label: "手动", emoji: "✏️" },
+      { value: "other", label: "其他", emoji: "🧩" }
+    ];
+
+    const SHARE_SAMPLE_TEXTS = {
+      taobao: "【淘宝】我刚发现一个超值好物：北欧风蓝牙机械键盘 87 键 RGB 热插拔版本，券后只要¥299！快来看看 https://m.tb.cn/h.5abc123 复制这条信息打开手机淘宝即可查看",
+      jd: "【京东】入手不亏：降噪蓝牙耳机 Pro，活动到手价 699元，支持 24 期免息。详情直达 https://item.jd.com/100123456789.html",
+      pdd: "拼多多发现一个宝藏商品「便携咖啡机套装」现在拼单价只要¥159，限时优惠别错过：https://mobile.yangkeduo.com/goods.html?goods_id=123456789",
+      xhs: "小红书种草分享：「氛围感香薰夜灯」这套真的太治愈了，参考价 239元，购买链接 https://www.xiaohongshu.com/discovery/item/660abcde1234567890"
+    };
+
+    const DESIRE_OPTIONS = [
+      { value: 1, emoji: "😐", label: "还好" },
+      { value: 2, emoji: "🙂", label: "有点心动" },
+      { value: 3, emoji: "😍", label: "很想要" },
+      { value: 4, emoji: "🤤", label: "上头了" },
+      { value: 5, emoji: "🤯", label: "现在就想下单" }
+    ];
+
+    const DAY_OPTIONS = [3, 4, 5, 6, 7];
+
+    const statusMap = {
+      cooling: { text: "冷静中", className: "status-cooling", emoji: "🧊" },
+      judging: { text: "等待判决", className: "status-judging", emoji: "⚖️" },
+      abandoned: { text: "已放弃", className: "status-abandoned", emoji: "🎉" },
+      bought: { text: "已购买", className: "status-bought", emoji: "🛒" }
+    };
+
+    const QUOTES = {
+      add: [
+        "把钱花在刀刃上，而不是冲动上 💪",
+        "先写下来，就是在替未来的自己守门。",
+        "你不是不能买，是在给决定多一点空气。"
+      ],
+      waiting: [
+        "耐心是一种美德，也是一种省钱技能 ⏳",
+        "拖延这一次付款，也许就会多一分清醒。",
+        "越能等，越能听见自己真正想要什么。"
+      ],
+      deciding: [
+        "听从内心的声音，无论选择什么都值得尊重 ✨",
+        "理性不是压抑，而是把选择权拿回来。",
+        "现在的你，比下单那一刻更接近真实需求。"
+      ],
+      saving: [
+        "又守护了一次钱包，你真棒！🎉",
+        "这笔钱没有消失，它只是回到了你这边。",
+        "每一次没买，都是在给未来腾位置。"
+      ]
+    };
+
+    const QUICK_PLANS = [
+      "先放进收藏夹，24 小时后再看",
+      "先用现有替代品顶一顶",
+      "找朋友聊聊再决定",
+      "等发薪日再重新评估"
+    ];
+
+    const ITEM_TYPE_OPTIONS = [
+      { value: "electronics", label: "电子产品", emoji: "📱" },
+      { value: "clothes", label: "衣物穿搭", emoji: "👗" },
+      { value: "food", label: "零食饮料", emoji: "🍜" },
+      { value: "general", label: "其他", emoji: "🧩" }
+    ];
+
+    const NO_BUY_REASON_LIBRARY = [
+      {
+        id: "price",
+        title: "价格类",
+        icon: "💰",
+        tone: "sky",
+        reasons: [
+          "过段时间买可能更便宜（等618/双11）",
+          "同款在别的平台可能更便宜",
+          "二手/闲鱼上可能有更划算的",
+          "过季打折时再买"
+        ]
+      },
+      {
+        id: "time",
+        title: "时间类",
+        icon: "⏰",
+        tone: "lavender",
+        reasons: [
+          "现在不买，过一周可能就不想要了",
+          "等新品发布，这款可能会降价",
+          "先用现有的，等真的坏了再买"
+        ]
+      },
+      {
+        id: "practical",
+        title: "实用类",
+        icon: "🏠",
+        tone: "mint",
+        reasons: [
+          "家里已经有类似的东西了",
+          "买了之后放哪？收纳是个问题",
+          "使用频率可能没那么高",
+          "维修/保养成本可能很高"
+        ]
+      },
+      {
+        id: "psychology",
+        title: "心理类",
+        icon: "💭",
+        tone: "lavender",
+        reasons: [
+          "是不是因为无聊/压力大才想买东西？",
+          "是不是被广告/种草影响了？",
+          "买了真的会变开心吗？能持续多久？",
+          "是不是在跟人攀比？"
+        ]
+      },
+      {
+        id: "values",
+        title: "价值观类",
+        icon: "🌍",
+        tone: "mint",
+        reasons: [
+          "这个消费符合我的长期目标吗？",
+          "钱花在体验上是不是更好？",
+          "省下的钱可以投资/储蓄",
+          "极简生活，少即是多"
+        ]
+      }
+    ];
+
+    const PERSONALIZED_REASON_IDS = {
+      electronics: [
+        "price::过段时间买可能更便宜（等618/双11）",
+        "time::等新品发布，这款可能会降价",
+        "practical::先用现有的，等真的坏了再买",
+        "practical::维修/保养成本可能很高"
+      ],
+      clothes: [
+        "price::过季打折时再买",
+        "price::同款在别的平台可能更便宜",
+        "practical::家里已经有类似的东西了",
+        "psychology::是不是在跟人攀比？"
+      ],
+      food: [
+        "time::现在不买，过一周可能就不想要了",
+        "price::同款在别的平台可能更便宜",
+        "values::钱花在体验上是不是更好？",
+        "psychology::是不是因为无聊/压力大才想买东西？"
+      ],
+      general: [
+        "practical::使用频率可能没那么高",
+        "psychology::是不是被广告/种草影响了？",
+        "values::这个消费符合我的长期目标吗？"
+      ]
+    };
+
+    const COOLING_CHECKLIST = [
+      { id: "need", title: "确认是真需求还是一时上头", note: "先区分功能刚需、情绪安慰和被营销带动。" },
+      { id: "price", title: "查过替代方案和价格波动", note: "至少给自己一个更便宜或更合适的比较基准。" },
+      { id: "delay", title: "愿意再等 24 小时", note: "如果现在就急着买，通常更需要再缓一缓。" },
+      { id: "budget", title: "预算不会挤压本月重要安排", note: "确认它不会影响储蓄、房租、旅行或其他长期目标。" }
+    ];
+
+    const COMPARISON_LIBRARY = [
+      { label: "杯奶茶", emoji: "🧋", price: 18, format: (count) => `等于 ${count} 杯奶茶 🧋` },
+      { label: "周末游", emoji: "🚗", price: 600, format: (count) => `等于 ${count} 次说走就走的周末游 🚗` },
+      { label: "视频会员", emoji: "📺", price: 25, format: (count) => `等于 ${count} 个月视频会员 📺` },
+      { label: "未来礼物", emoji: "🎁", price: 200, format: (count) => `等于给未来的自己准备 ${count} 份礼物 🎁` }
+    ];
+
+    const LEVELS = [
+      { min: 0, title: "冷静学徒", badge: "🧊" },
+      { min: 60, title: "理性大师", badge: "✨" },
+      { min: 140, title: "省钱王者", badge: "👑" }
+    ];
+
+    const appState = {
+      items: [],
+      currentView: "home",
+      previousView: "home",
+      selectedItemId: null,
+      addForm: defaultFormState(),
+      meta: defaultMetaState(),
+      journal: {},
+      pendingJournalItemId: null,
+      ui: {
+        quoteContext: "waiting",
+        quoteIndex: 0,
+        mascotMood: "idle",
+        mascotText: "先把冲动放进冷静仓，我陪你一起等。",
+        transitionDirection: "left",
+        counterAnimated: false,
+        shareConfirm: null
+      }
+    };
+
+    let toastTimer = null;
+
+    function defaultFormState() {
+      return {
+        name: "",
+        itemType: "general",
+        platform: "taobao",
+        price: "",
+        desireLevel: 3,
+        cooldownDays: 5,
+        reason: "",
+        answers: ["", "", ""],
+        addMode: "manual",
+        shareText: "",
+        noBuyGuideOpen: true,
+        noBuyGuide: defaultNoBuyGuideState()
+      };
+    }
+
+    function defaultMetaState() {
+      return {
+        xp: 0,
+        streak: 0,
+        lastVisitDate: "",
+        visits: [],
+        processedCooldownIds: [],
+        favorites: {},
+        pullRefreshCount: 0
+      };
+    }
+
+    function createSampleData() {
+      const now = Date.now();
+      const day = 24 * 60 * 60 * 1000;
+      return [
+        {
+          id: makeId(),
+          name: "降噪蓝牙耳机 Pro",
+          itemType: "electronics",
+          platform: "jd",
+          price: 899,
+          desireLevel: 4,
+          cooldownDays: 5,
+          reason: "最近通勤太吵，想要一个安静世界。",
+          answers: ["不会，贵了我会更犹豫。", "有一个旧耳机，还能用。", "会，先别冲动。"],
+          createdAt: now - day * 2,
+          deadlineAt: now + day * 3 + 1000 * 60 * 60 * 5,
+          status: "cooling",
+          decidedAt: null,
+          noBuyGuideOpen: true,
+          noBuyGuide: createGuideStateFromChoices([
+            "price::过段时间买可能更便宜（等618/双11）",
+            "time::等新品发布，这款可能会降价",
+            "practical::先用现有的，等真的坏了再买"
+          ], [
+            "price::同款在别的平台可能更便宜"
+          ], ["need", "delay"])
+        },
+        {
+          id: makeId(),
+          name: "桌面香薰氛围灯",
+          itemType: "general",
+          platform: "xiaohongshu",
+          price: 239,
+          desireLevel: 3,
+          cooldownDays: 4,
+          reason: "看起来很治愈，想让工位更有仪式感。",
+          answers: ["可能不会。", "有一盏小夜灯。", "会，省下钱更香。"],
+          createdAt: now - day * 6,
+          deadlineAt: now - day * 2,
+          status: "abandoned",
+          decidedAt: now - day * 2,
+          noBuyGuideOpen: false,
+          noBuyGuide: createGuideStateFromChoices([
+            "practical::家里已经有类似的东西了",
+            "psychology::买了真的会变开心吗？能持续多久？",
+            "values::极简生活，少即是多"
+          ], [
+            "values::极简生活，少即是多"
+          ], ["need", "budget"])
+        },
+        {
+          id: makeId(),
+          name: "联名限定运动鞋",
+          itemType: "clothes",
+          platform: "taobao",
+          price: 1299,
+          desireLevel: 5,
+          cooldownDays: 3,
+          reason: "款式很炸，感觉错过就没有了。",
+          answers: ["会，但会先对比别的渠道。", "有几双类似风格的鞋。", "不一定，还是想试穿。"],
+          createdAt: now - day * 4,
+          deadlineAt: now - day,
+          status: "judging",
+          decidedAt: null,
+          noBuyGuideOpen: true,
+          noBuyGuide: createGuideStateFromChoices([
+            "price::过季打折时再买",
+            "practical::家里已经有类似的东西了",
+            "psychology::是不是在跟人攀比？"
+          ], [
+            "price::过季打折时再买"
+          ], ["need", "price", "delay"])
+        },
+        {
+          id: makeId(),
+          name: "厨房空气炸锅",
+          itemType: "electronics",
+          platform: "manual",
+          price: 499,
+          desireLevel: 2,
+          cooldownDays: 7,
+          reason: "最近想自己做低油食物。",
+          answers: ["会考虑，但不会立刻。", "没有同类。", "会，买之前先确认使用频率。"],
+          createdAt: now - day * 14,
+          deadlineAt: now - day * 7,
+          status: "bought",
+          decidedAt: now - day * 6,
+          noBuyGuideOpen: false,
+          noBuyGuide: createGuideStateFromChoices([
+            "practical::使用频率可能没那么高",
+            "practical::维修/保养成本可能很高",
+            "values::这个消费符合我的长期目标吗？"
+          ], [], ["need", "budget"])
+        }
+      ];
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        appState.items = createSampleData();
+        appState.meta = seedMetaFromItems(defaultMetaState(), appState.items);
+        saveData();
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        appState.items = Array.isArray(parsed.items) ? parsed.items.map((item) => ({
+          ...item,
+          itemType: item.itemType || inferItemType(item.name, item.reason),
+          noBuyGuideOpen: item.noBuyGuideOpen !== false,
+          noBuyGuide: normalizeGuideState(item.noBuyGuide)
+        })) : createSampleData();
+        appState.meta = {
+          ...defaultMetaState(),
+          ...(parsed.meta || {})
+        };
+        appState.journal = parsed.journal && typeof parsed.journal === "object" ? parsed.journal : {};
+      } catch (error) {
+        appState.items = createSampleData();
+        appState.meta = seedMetaFromItems(defaultMetaState(), appState.items);
+        appState.journal = {};
+        saveData();
+      }
+      appState.meta = seedMetaFromItems(appState.meta, appState.items);
+      normalizeStatuses();
+      registerDailyCheckIn();
+    }
+
+    function seedMetaFromItems(meta, items) {
+      const next = {
+        ...defaultMetaState(),
+        ...meta,
+        processedCooldownIds: Array.isArray(meta.processedCooldownIds) ? meta.processedCooldownIds.slice() : [],
+        favorites: meta.favorites && typeof meta.favorites === "object" ? meta.favorites : {}
+      };
+      const abandonedCount = items.filter((item) => item.status === "abandoned").length;
+      const boughtCount = items.filter((item) => item.status === "bought").length;
+      const judgingCount = items.filter((item) => item.status === "judging" || item.status === "abandoned" || item.status === "bought").length;
+      const baseXp = items.length * 10 + judgingCount * 15 + abandonedCount * 25 + boughtCount * 5;
+      next.xp = Math.max(Number(next.xp) || 0, baseXp);
+      next.processedCooldownIds = Array.from(new Set(next.processedCooldownIds.concat(
+        items.filter((item) => item.status !== "cooling").map((item) => item.id)
+      )));
+      return next;
+    }
+
+    function defaultNoBuyGuideState() {
+      return {
+        selectedReasons: [],
+        favoriteReasons: [],
+        checklist: []
+      };
+    }
+
+    function normalizeGuideState(guide) {
+      const next = {
+        ...defaultNoBuyGuideState(),
+        ...(guide || {})
+      };
+      next.selectedReasons = Array.isArray(next.selectedReasons) ? Array.from(new Set(next.selectedReasons)) : [];
+      next.favoriteReasons = Array.isArray(next.favoriteReasons) ? Array.from(new Set(next.favoriteReasons)) : [];
+      next.checklist = Array.isArray(next.checklist) ? Array.from(new Set(next.checklist)) : [];
+      return next;
+    }
+
+    function createGuideStateFromChoices(selectedReasons, favoriteReasons, checklist) {
+      return normalizeGuideState({ selectedReasons, favoriteReasons, checklist });
+    }
+
+    function getItemTypeMeta(itemType) {
+      return ITEM_TYPE_OPTIONS.find((item) => item.value === itemType) || ITEM_TYPE_OPTIONS[3];
+    }
+
+    function inferItemType(name, reason) {
+      const text = (String(name || "") + " " + String(reason || "")).toLowerCase();
+      if (/耳机|键盘|手机|平板|电脑|相机|投影|显示器|pro|ipad|iphone|macbook|switch|airpods/.test(text)) return "electronics";
+      if (/鞋|衣|裙|裤|外套|穿搭|球鞋|包|帽|饰品|联名/.test(text)) return "clothes";
+      if (/零食|饮料|奶茶|咖啡|面包|蛋糕|火锅|水果|宵夜|餐/.test(text)) return "food";
+      return "general";
+    }
+
+    function allReasonEntries() {
+      return NO_BUY_REASON_LIBRARY.flatMap((category) =>
+        category.reasons.map((reason) => ({
+          id: category.id + "::" + reason,
+          reason,
+          categoryId: category.id,
+          categoryTitle: category.title,
+          icon: category.icon,
+          tone: category.tone
+        }))
+      );
+    }
+
+    function getReasonEntryById(id) {
+      return allReasonEntries().find((entry) => entry.id === id) || null;
+    }
+
+    function getPersonalizedReasonIds(itemType) {
+      return PERSONALIZED_REASON_IDS[itemType] || PERSONALIZED_REASON_IDS.general;
+    }
+
+    function getGuideSummary(guide, itemType) {
+      const selectedCount = guide.selectedReasons.length;
+      const favoriteCount = guide.favoriteReasons.length;
+      const checklistDone = guide.checklist.length;
+      if (selectedCount >= 6 && checklistDone >= 3) return "你已经把这件商品想得很透了，可以从容做决定。";
+      if (selectedCount >= 3) return "已经开始跳出“立刻下单”的情绪，继续看看最在意的那几条。";
+      if (favoriteCount > 0) return "先收藏最戳中的提醒，等下一次上头时也能拿出来用。";
+      if (itemType === "electronics") return "电子产品更新快，先把时间和折扣因素想清楚通常最值。";
+      if (itemType === "clothes") return "穿搭类很容易被情绪和氛围带着走，先看重复度会更稳。";
+      if (itemType === "food") return "吃喝类冲动来得快去得也快，给自己一点缓冲更容易看清。";
+      return "把“不买”的理由写清楚，能帮你分辨这是不是值得现在就买。";
+    }
+
+    function getDecisionSignals(guide) {
+      const selectedCount = guide.selectedReasons.length;
+      const checklistDone = guide.checklist.length;
+      return [
+        { label: "继续等等", active: selectedCount >= 2 },
+        { label: "先找替代", active: guide.selectedReasons.some((id) => id.startsWith("practical::") || id.startsWith("price::")) },
+        { label: "可以再评估", active: checklistDone >= 3 },
+        { label: "情绪已降温", active: guide.selectedReasons.some((id) => id.startsWith("psychology::")) }
+      ];
+    }
+
+    function renderNoBuyGuide(context, guideState, itemType) {
+      const guide = normalizeGuideState(guideState);
+      const itemTypeMeta = getItemTypeMeta(itemType);
+      const personalizedIds = getPersonalizedReasonIds(itemType);
+      const selectedCount = guide.selectedReasons.length;
+      const progress = Math.min((selectedCount / 6) * 100, 100);
+      const checklistProgress = Math.min((guide.checklist.length / COOLING_CHECKLIST.length) * 100, 100);
+      const summary = getGuideSummary(guide, itemType);
+      const decisionSignals = getDecisionSignals(guide);
+
+      return `
+        <div class="card guide-card ${context.open ? "expanded" : ""}">
+          <button class="guide-toggle" type="button" data-action="${context.scope === "add" ? "toggle-add-guide" : "toggle-item-guide"}"${context.itemId ? ` data-id="${context.itemId}"` : ""} aria-expanded="${context.open ? "true" : "false"}">
+            <div class="guide-toggle-main">
+              <div class="guide-toggle-icon">💡</div>
+              <div>
+                <h3>💡 先想想这些理由</h3>
+                <div class="subtitle">像一个体贴朋友一样，陪你把“不买”这件事想完整。</div>
+              </div>
+            </div>
+            <div class="guide-chevron">⌄</div>
+          </button>
+
+          <div class="guide-body">
+            <div class="guide-headline">
+              <div class="guide-chip">${itemTypeMeta.emoji} 针对${itemTypeMeta.label}的提醒</div>
+              <div class="guide-chip">已收藏 ${guide.favoriteReasons.length} 条</div>
+            </div>
+
+            <div class="reason-progress-card">
+              <strong>你已考虑了 ${selectedCount} 个不买理由</strong>
+              <div class="meta">勾选越多，不代表一定不买，只是代表你更清楚自己为什么买或不买。</div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${progress}%"></div>
+              </div>
+              <div class="reason-summary">${escapeHtml(summary)}</div>
+            </div>
+
+            ${NO_BUY_REASON_LIBRARY.map((category, categoryIndex) => `
+              <div class="reason-category" style="animation-delay:${categoryIndex * 0.04}s;">
+                <div class="reason-category-head">
+                  <div class="reason-category-icon">${category.icon}</div>
+                  <div class="reason-category-title">${category.icon} ${category.title}</div>
+                </div>
+                <div class="reason-card-grid">
+                  ${category.reasons.map((reason) => {
+                    const reasonId = category.id + "::" + reason;
+                    const selected = guide.selectedReasons.includes(reasonId);
+                    const favorite = guide.favoriteReasons.includes(reasonId);
+                    const hint = personalizedIds.includes(reasonId) ? "更适合你当前这类商品" : "如果这条说中了，就先记下来";
+                    return `
+                      <div class="reason-card ${category.tone} ${selected ? "selected" : ""} ${favorite ? "favorite" : ""}">
+                        <button type="button" class="reason-card-copy pressable" data-action="${context.scope === "add" ? "toggle-add-reason" : "toggle-item-reason"}"${context.itemId ? ` data-id="${context.itemId}"` : ""} data-reason-id="${escapeAttr(reasonId)}">
+                          <strong>${escapeHtml(reason)}</strong>
+                          <span>${escapeHtml(hint)}</span>
+                        </button>
+                        <div class="reason-actions">
+                          <button type="button" class="reason-mini-btn pressable ${selected ? "active" : ""}" data-action="${context.scope === "add" ? "toggle-add-reason" : "toggle-item-reason"}"${context.itemId ? ` data-id="${context.itemId}"` : ""} data-reason-id="${escapeAttr(reasonId)}">${selected ? "已想到" : "想到了"}</button>
+                          <button type="button" class="reason-mini-btn pressable ${favorite ? "active" : ""}" data-action="${context.scope === "add" ? "favorite-add-reason" : "favorite-item-reason"}"${context.itemId ? ` data-id="${context.itemId}"` : ""} data-reason-id="${escapeAttr(reasonId)}">${favorite ? "已收藏" : "收藏"}</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `).join("")}
+
+            <div class="reason-progress-card">
+              <strong>冷静思考清单</strong>
+              <div class="meta">一步步过一遍，不必严厉，只要诚实。</div>
+              <div class="checklist-grid">
+                ${COOLING_CHECKLIST.map((entry) => {
+                  const done = guide.checklist.includes(entry.id);
+                  return `
+                    <button type="button" class="checklist-item pressable ${done ? "done" : ""}" data-action="${context.scope === "add" ? "toggle-add-checklist" : "toggle-item-checklist"}"${context.itemId ? ` data-id="${context.itemId}"` : ""} data-check-id="${entry.id}">
+                      <div class="checklist-mark">${done ? "✓" : "○"}</div>
+                      <div class="checklist-copy">
+                        <strong>${escapeHtml(entry.title)}</strong>
+                        <span>${escapeHtml(entry.note)}</span>
+                      </div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${checklistProgress}%"></div>
+              </div>
+            </div>
+
+            <div class="decision-reflection">
+              <strong>基于以上理由，你的决定是？</strong>
+              <div class="reason-summary">现在不必立刻回答，先看看下面哪些感觉更接近你。</div>
+              <div class="decision-pills">
+                ${decisionSignals.map((signal) => `
+                  <span class="decision-pill ${signal.active ? "active" : ""}">${escapeHtml(signal.label)}</span>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        items: appState.items,
+        meta: appState.meta,
+        journal: appState.journal
+      }));
+    }
+
+    function normalizeStatuses() {
+      const now = Date.now();
+      let changed = false;
+      appState.items = appState.items.map((item) => {
+        if (item.status === "cooling" && item.deadlineAt <= now) {
+          changed = true;
+          awardCoolness(15, "waiting");
+          appState.meta.processedCooldownIds = Array.from(new Set(appState.meta.processedCooldownIds.concat(item.id)));
+          setQuoteContext("deciding");
+          updateMascot("thinking", "等到了，现在轮到你做一个更清醒的决定。");
+          return { ...item, status: "judging" };
+        }
+        return item;
+      });
+      if (changed) saveData();
+    }
+
+    function registerDailyCheckIn() {
+      const today = formatVisitDate(Date.now());
+      if (appState.meta.lastVisitDate === today) return;
+      const yesterday = formatVisitDate(Date.now() - 24 * 60 * 60 * 1000);
+      appState.meta.streak = appState.meta.lastVisitDate === yesterday ? appState.meta.streak + 1 : 1;
+      appState.meta.lastVisitDate = today;
+      appState.meta.visits = [today].concat((appState.meta.visits || []).filter((day) => day !== today)).slice(0, 14);
+      awardCoolness(appState.meta.streak >= 3 ? 8 : 4, "waiting");
+      updateMascot("happy", appState.meta.streak >= 3 ? "连续冷静打卡继续保持，我已经开始期待你的连胜了。" : "今天也来报到，很稳。");
+      saveData();
+    }
+
+    function awardCoolness(amount, context) {
+      appState.meta.xp = (Number(appState.meta.xp) || 0) + amount;
+      if (context) setQuoteContext(context);
+    }
+
+    function getCoolnessLevel() {
+      const xp = Number(appState.meta.xp) || 0;
+      let current = LEVELS[0];
+      let next = null;
+      LEVELS.forEach((level, index) => {
+        if (xp >= level.min) {
+          current = level;
+          next = LEVELS[index + 1] || null;
+        }
+      });
+      const progress = next ? Math.max(0, Math.min(((xp - current.min) / (next.min - current.min)) * 100, 100)) : 100;
+      return { xp, current, next, progress };
+    }
+
+    function makeId() {
+      return "item-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function currency(value) {
+      return "¥" + Number(value || 0).toFixed(2).replace(".00", "");
+    }
+
+    function formatDate(timestamp) {
+      const date = new Date(timestamp);
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return y + "." + m + "." + d;
+    }
+
+    function formatVisitDate(timestamp) {
+      const date = new Date(timestamp);
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+
+    function getPlatform(platform) {
+      return PLATFORM_OPTIONS.find((item) => item.value === platform) || PLATFORM_OPTIONS[PLATFORM_OPTIONS.length - 1];
+    }
+
+    function parseShareText(text) {
+      const source = String(text || "").trim();
+      const normalized = source.toLowerCase();
+      const platforms = {
+        taobao: /淘宝|tmall|天猫/.test(source),
+        jd: /京东|jd\.com/.test(normalized),
+        pdd: /拼多多|pinduoduo|yangkeduo/.test(normalized),
+        xhs: /小红书|xiaohongshu/.test(normalized)
+      };
+
+      let platform = "other";
+      if (platforms.taobao) platform = "taobao";
+      else if (platforms.jd) platform = "jd";
+      else if (platforms.pdd) platform = "pdd";
+      else if (platforms.xhs) platform = "xiaohongshu";
+
+      const urlMatch = source.match(/(https?:\/\/[^\s]+)/);
+      const priceMatch = source.match(/¥(\d+(?:\.\d{1,2})?)/) ||
+        source.match(/(\d+(?:\.\d{1,2})?)元/);
+      const titleMatch = source.match(/【([^】]+)】/) ||
+        source.match(/「([^」]+)」/);
+
+      let title = titleMatch ? titleMatch[1].trim() : "";
+      if (/^(淘宝|天猫|京东|拼多多|小红书)$/i.test(title)) title = "";
+      const lines = source.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+      if (!title && lines.length) {
+        const candidate = lines.find((line) => !/^https?:\/\//.test(line)) || lines[0];
+        title = candidate
+          .replace(/^(淘宝|京东|拼多多|小红书)[^：:]*[：:]\s*/i, "")
+          .replace(/^(我刚发现一个超值好物|入手不亏|发现一个宝藏商品|种草分享)[：:]?\s*/i, "")
+          .replace(/^【[^】]+】/, "")
+          .replace(/^[^：:]*[：:]\s*/, "")
+          .replace(/(https?:\/\/[^\s]+).*$/, "")
+          .replace(/(券后|到手价|拼单价|参考价).*/, "")
+          .trim();
+      }
+      title = title.replace(/^[「【]/, "").replace(/[】」]$/, "").trim();
+
+      const url = urlMatch ? urlMatch[1].trim() : "";
+      const price = priceMatch ? Number(priceMatch[1]) : null;
+
+      let confidence = 0.1;
+      if (platform !== "other") confidence += 0.25;
+      if (title) confidence += 0.25;
+      if (price !== null && !Number.isNaN(price)) confidence += 0.2;
+      if (url) confidence += 0.2;
+      if (source.length >= 24) confidence += 0.1;
+      confidence = Math.max(0, Math.min(Number(confidence.toFixed(2)), 1));
+
+      return { platform, url, price, title, confidence };
+    }
+
+    function hearts(level, itemId) {
+      const favoriteBoost = appState.meta.favorites[itemId] ? "💚" : "";
+      return Array.from({ length: 5 }, (_, index) => `
+        <button type="button" class="heart-toggle pressable" data-action="pulse-heart" data-id="${itemId}" aria-label="给自己一点鼓励">
+          ${index < level ? "💚" : "🤍"}
+        </button>
+      `).join("") + favoriteBoost;
+    }
+
+    function staticHearts(level) {
+      return Array.from({ length: level }, () => "🔥").join("");
+    }
+
+    function timeLeft(deadlineAt) {
+      const diff = deadlineAt - Date.now();
+      if (diff <= 0) return "冷静期结束";
+      const totalHours = Math.floor(diff / (1000 * 60 * 60));
+      const days = Math.floor(totalHours / 24);
+      const hours = totalHours % 24;
+      return days > 0 ? "还剩 " + days + " 天 " + hours + " 小时" : "还剩 " + hours + " 小时";
+    }
+
+    function getStats() {
+      const cooling = appState.items.filter((item) => item.status === "cooling").length;
+      const judging = appState.items.filter((item) => item.status === "judging").length;
+      const abandoned = appState.items.filter((item) => item.status === "abandoned").length;
+      return { cooling, judging, abandoned };
+    }
+
+    function getAchievementStats() {
+      const interceptedItems = appState.items.filter((item) => item.status === "abandoned");
+      const boughtItems = appState.items.filter((item) => item.status === "bought");
+      const savedAmount = interceptedItems.reduce((sum, item) => sum + Number(item.price || 0), 0);
+      const highestIntercept = interceptedItems.reduce((max, item) => Math.max(max, Number(item.price || 0)), 0);
+
+      const milestones = [
+        { title: "攒下第一桶奶茶钱", target: 100, current: savedAmount },
+        { title: "成功拦截 5 次冲动消费", target: 5, current: interceptedItems.length },
+        { title: "一年理性购物官", target: 10, current: interceptedItems.length + boughtItems.length }
+      ];
+
+      const unlocked = milestones.filter((item) => item.current >= item.target).length;
+      return { interceptedItems, boughtItems, savedAmount, highestIntercept, milestones, unlocked };
+    }
+
+    function getTimelineEvents() {
+      return [...appState.items]
+        .filter((item) => item.decidedAt || item.createdAt)
+        .sort((a, b) => (b.decidedAt || b.createdAt) - (a.decidedAt || a.createdAt))
+        .slice(0, 6)
+        .map((item) => {
+          const when = item.decidedAt || item.createdAt;
+          const action = item.status === "abandoned"
+            ? "成功拦截，没买"
+            : item.status === "bought"
+              ? "冷静后仍然买了"
+              : item.status === "judging"
+                ? "进入最终审判"
+                : "被关进冷静仓";
+          return { when, action, item };
+        });
+    }
+
+    function getComparisons(price) {
+      return COMPARISON_LIBRARY.map((entry) => {
+        const count = Math.max(1, Math.round(Number(price || 0) / entry.price));
+        return {
+          title: entry.format(count),
+          meta: "换个角度看，这笔预算也能变成别的惊喜。"
+        };
+      }).slice(0, 4);
+    }
+
+    function getCurrentQuote(context = appState.ui.quoteContext) {
+      const quotes = QUOTES[context] || QUOTES.waiting;
+      const index = appState.ui.quoteIndex % quotes.length;
+      return quotes[index];
+    }
+
+    function setQuoteContext(context) {
+      const nextContext = QUOTES[context] ? context : "waiting";
+      if (appState.ui.quoteContext !== nextContext) appState.ui.quoteIndex = 0;
+      appState.ui.quoteContext = nextContext;
+    }
+
+    function rotateQuote() {
+      const quotes = QUOTES[appState.ui.quoteContext] || QUOTES.waiting;
+      appState.ui.quoteIndex = (appState.ui.quoteIndex + 1) % quotes.length;
+      renderQuoteOnly();
+    }
+
+    function updateMascot(mood, text) {
+      appState.ui.mascotMood = mood;
+      appState.ui.mascotText = text;
+      renderMascot();
+    }
+
+    function getMascotFace() {
+      const map = {
+        idle: "🧊",
+        happy: "😄",
+        thinking: "🤔",
+        cheering: "🥳",
+        gentle: "🥹"
+      };
+      return map[appState.ui.mascotMood] || "🧊";
+    }
+
+    function openView(viewName, options = {}) {
+      if (viewName === "detail" || viewName === "judgment") {
+        if (options.itemId) appState.selectedItemId = options.itemId;
+      } else if (viewName !== "add") {
+        appState.selectedItemId = null;
+      }
+
+      appState.previousView = appState.currentView;
+      appState.currentView = viewName;
+      appState.ui.transitionDirection = getViewOrder(viewName) >= getViewOrder(appState.previousView) ? "left" : "right";
+
+      document.querySelectorAll(".view").forEach((view) => {
+        const active = view.id === "view-" + viewName;
+        view.classList.toggle("active", active);
+        view.classList.remove("slide-in-left", "slide-in-right");
+        if (active) {
+          view.classList.add(appState.ui.transitionDirection === "left" ? "slide-in-left" : "slide-in-right");
+        }
+      });
+
+      document.querySelectorAll(".nav-item").forEach((button) => {
+        const nav = button.dataset.nav;
+        const active = (viewName === "detail" && nav === "home") || nav === viewName;
+        button.classList.toggle("active", active);
+      });
+
+      setQuoteContext(viewName === "add" ? "add" : viewName === "judgment" ? "deciding" : "waiting");
+      render();
+    }
+
+    function getViewOrder(viewName) {
+      const views = ["home", "add", "detail", "judgment", "achievements"];
+      return views.indexOf(viewName);
+    }
+
+    function render() {
+      normalizeStatuses();
+      renderHome();
+      renderAdd();
+      renderDetail();
+      renderJudgment();
+      renderAchievements();
+      renderShareConfirmModal();
+      renderMascot();
+      renderQuoteOnly();
+      bindCommonEvents();
+      animateCounters();
+      syncMascotPosition();
+    }
+
+    function renderQuoteBanner(context) {
+      return `
+        <div class="quote-banner" data-quote-context="${context}" aria-live="polite">
+          <div class="quote-icon">💬</div>
+          <div>${escapeHtml(getCurrentQuote(context))}</div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const root = document.getElementById("view-home");
+      const stats = getStats();
+      const items = [...appState.items].sort((a, b) => (b.createdAt - a.createdAt));
+      const level = getCoolnessLevel();
+      const checkinText = appState.meta.streak >= 3
+        ? "连续冷静打卡奖励已触发，今天的自控力在发光。"
+        : "每天来一次，给钱包一点稳定的安全感。";
+
+      root.innerHTML = `
+        <div class="topbar">
+          <div>
+            <h1>🧊 冷静仓</h1>
+            <div class="subtitle">把冲动消费先关一会儿，再决定要不要放出来。</div>
+          </div>
+          <button class="icon-btn pressable" data-action="go-achievements" aria-label="查看成就">🏆</button>
+        </div>
+
+        ${renderQuoteBanner("waiting")}
+
+        <div class="card hero-card">
+          <div class="meta">本周理性值稳步上升</div>
+          <div class="stats-grid">
+            <div class="mini-stat">
+              <strong>${stats.cooling}</strong>
+              <span>冷静中</span>
+            </div>
+            <div class="mini-stat">
+              <strong>${stats.judging}</strong>
+              <span>待判决</span>
+            </div>
+            <div class="mini-stat">
+              <strong>${stats.abandoned}</strong>
+              <span>已拦截</span>
+            </div>
+          </div>
+          <div class="coolness-meter">
+            <div class="coolness-head">
+              <strong>冷静等级</strong>
+              <span class="badge">${level.current.badge} ${level.current.title}</span>
+            </div>
+            <div class="meta">当前冷静值 ${level.xp}${level.next ? ` · 距离 ${level.next.title} 还差 ${Math.max(0, level.next.min - level.xp)}` : " · 已达到最高等级"}</div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${level.progress}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkin-grid">
+          <div class="checkin-card">
+            <span>连续冷静天数</span>
+            <strong>${appState.meta.streak} 天</strong>
+          </div>
+          <div class="checkin-card">
+            <span>今日小奖励</span>
+            <strong>${checkinText}</strong>
+          </div>
+        </div>
+
+        <button class="primary-btn pulse pressable" data-action="go-add">把想买的东西关进来</button>
+
+        <div class="section-head">
+          <h3>仓内清单</h3>
+          <span>${items.length} 件物品</span>
+        </div>
+
+        <div class="item-list">
+          ${items.length ? items.map(renderItemCard).join("") : `
+            <div class="card empty-state">
+              <span class="emoji">📦</span>
+              <div>冷静仓还是空的</div>
+              <div class="helper-text">先把最近想买的东西关进来，给自己一点反悔空间。</div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderItemCard(item) {
+      const platform = getPlatform(item.platform);
+      const status = statusMap[item.status];
+      return `
+        <article class="item-card pressable" data-action="open-item" data-id="${item.id}">
+          <div class="item-top">
+            <div>
+              <div class="meta">${platform.emoji}${platform.label}</div>
+              <div class="item-title">${escapeHtml(item.name)}</div>
+            </div>
+            <div class="price">${currency(item.price)}</div>
+          </div>
+          <div class="item-bottom">
+            <div>
+              <span class="status-pill ${status.className}">${status.emoji} ${status.text}</span>
+              ${item.status === "cooling" ? `<div class="countdown">${timeLeft(item.deadlineAt)}</div>` : ""}
+            </div>
+            <div class="hearts" aria-label="欲望等级">${hearts(item.desireLevel, item.id)}</div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAdd() {
+      const form = appState.addForm;
+      const parsed = parseShareText(form.shareText);
+      const root = document.getElementById("view-add");
+      root.innerHTML = `
+        <div class="topbar">
+          <div>
+            <h2>添加商品</h2>
+            <div class="subtitle">先写下来，再把购买冲动关一阵。</div>
+          </div>
+          <button class="icon-btn pressable" data-action="go-home" aria-label="返回首页">✕</button>
+        </div>
+
+        ${renderQuoteBanner("add")}
+
+        <div class="card">
+          <div class="add-tabs">
+            <button type="button" class="add-tab pressable ${form.addMode === "manual" ? "active" : ""}" data-action="switch-add-mode" data-mode="manual">✍️ 手动填写</button>
+            <button type="button" class="add-tab pressable ${form.addMode === "share" ? "active" : ""}" data-action="switch-add-mode" data-mode="share">📋 从分享添加</button>
+          </div>
+
+          ${form.addMode === "share" ? renderShareParser(form, parsed) : ""}
+
+          <div class="field">
+            <label class="label" for="item-name">商品名称</label>
+            <input class="input" id="item-name" name="name" placeholder="比如：新键盘、投影仪、限定球鞋" value="${escapeAttr(form.name)}" />
+          </div>
+
+          <div class="field">
+            <span class="label">平台来源</span>
+            <div class="pill-grid" id="platform-grid">
+              ${PLATFORM_OPTIONS.map((item) => `
+                <button type="button" class="option-pill pressable ${form.platform === item.value ? "selected" : ""}" data-field="platform" data-value="${item.value}">
+                  ${item.emoji} ${item.label}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">商品类型</span>
+            <div class="pill-grid">
+              ${ITEM_TYPE_OPTIONS.map((item) => `
+                <button type="button" class="option-pill pressable ${form.itemType === item.value ? "selected" : ""}" data-field="itemType" data-value="${item.value}">
+                  ${item.emoji} ${item.label}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="item-price">价格</label>
+            <div class="input-group">
+              <span class="input-prefix">¥</span>
+              <input class="input" id="item-price" name="price" type="number" min="0" step="0.01" placeholder="0.00" value="${escapeAttr(form.price)}" />
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">欲望等级</span>
+            <div class="tile-grid">
+              ${DESIRE_OPTIONS.map((item) => `
+                <button type="button" class="select-tile pressable ${Number(form.desireLevel) === item.value ? "selected" : ""}" data-field="desireLevel" data-value="${item.value}">
+                  ${item.emoji}
+                  <small>${item.label}</small>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">冷静天数</span>
+            <div class="pill-grid">
+              ${DAY_OPTIONS.map((day) => `
+                <button type="button" class="option-pill pressable ${Number(form.cooldownDays) === day ? "selected" : ""}" data-field="cooldownDays" data-value="${day}">
+                  ${day} 天
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="item-reason">为什么想买</label>
+            <textarea class="textarea" id="item-reason" name="reason" placeholder="写下你的理由，给未来的自己一个参考。">${escapeHtml(form.reason)}</textarea>
+          </div>
+
+          ${renderNoBuyGuide({ scope: "add", open: !!form.noBuyGuideOpen }, form.noBuyGuide, form.itemType)}
+
+          <div class="field">
+            <span class="label">灵魂三问</span>
+            ${SOUL_QUESTIONS.map((question, index) => `
+              <div class="qa-card">
+                <strong>${index + 1}. ${question}</strong>
+                <input class="input" name="answer-${index}" data-answer-index="${index}" placeholder="你的答案..." value="${escapeAttr(form.answers[index] || "")}" />
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="helper-text">小提醒：写得越具体，未来的你越容易分辨“真需要”和“一时上头”。</div>
+
+          <button class="primary-btn pressable" data-action="submit-add">关进冷静仓</button>
+        </div>
+      `;
+    }
+
+    function renderShareParser(form, parsed) {
+      const platformMeta = getPlatform(parsed.platform);
+      const hasText = !!String(form.shareText || "").trim();
+      const hasResult = hasText && (parsed.title || parsed.price !== null || parsed.url || parsed.platform !== "other");
+      return `
+        <div class="card share-parser-card">
+          <div class="share-parser-head">
+            <div>
+              <h3>📋 从分享添加</h3>
+              <div class="subtitle">贴一段商品分享文案，我来帮你拆出标题、价格和链接。</div>
+            </div>
+            <div class="share-parser-badge">实时解析</div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="share-text">分享文案</label>
+            <textarea class="textarea" id="share-text" name="shareText" placeholder="把淘宝、京东、拼多多、小红书的分享内容贴在这里。">${escapeHtml(form.shareText || "")}</textarea>
+            <div class="sample-button-row">
+              <button type="button" class="sample-btn pressable" data-action="fill-share-sample" data-sample="taobao">🍑 淘宝示例</button>
+              <button type="button" class="sample-btn pressable" data-action="fill-share-sample" data-sample="jd">🐕 京东示例</button>
+              <button type="button" class="sample-btn pressable" data-action="fill-share-sample" data-sample="pdd">🟠 拼多多示例</button>
+              <button type="button" class="sample-btn pressable" data-action="fill-share-sample" data-sample="xhs">📕 小红书示例</button>
+            </div>
+          </div>
+
+          <div class="share-result ${hasResult ? "" : "placeholder"}" id="share-parser-result">
+            ${hasResult ? `
+              <div class="share-result-top">
+                <div class="share-platform-icon">${platformMeta.emoji}</div>
+                <div class="share-platform-copy">
+                  <strong>${platformMeta.label}</strong>
+                  <div class="meta">检测到平台来源</div>
+                  <div class="confidence-row">
+                    <div class="confidence-bar"><div class="confidence-fill" style="width:${parsed.confidence * 100}%"></div></div>
+                    <span class="meta">置信度 ${parsed.confidence}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="share-result-grid">
+                <div class="share-result-item">
+                  <span>提取标题</span>
+                  <strong>${escapeHtml(parsed.title || "暂未识别")}</strong>
+                </div>
+                <div class="share-result-item">
+                  <span>提取价格</span>
+                  <strong>${parsed.price !== null && !Number.isNaN(parsed.price) ? currency(parsed.price) : "暂未识别"}</strong>
+                </div>
+                <div class="share-result-item">
+                  <span>提取链接</span>
+                  ${parsed.url ? `<a href="${escapeAttr(parsed.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(parsed.url)}</a>` : `<strong>暂未识别</strong>`}
+                </div>
+              </div>
+            ` : `
+              <strong>解析结果会显示在这里</strong>
+              <div class="helper-text">支持识别平台、标题、价格、链接，并给出一个 0-1 的解析置信度。</div>
+            `}
+          </div>
+
+          <div class="quick-add-row">
+            <button type="button" class="primary-btn pressable" data-action="quick-add-share">快速添加</button>
+            <div class="helper-text">会自动带入下方表单，并在确认后加入冷静仓。</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDetail() {
+      const root = document.getElementById("view-detail");
+      const item = appState.items.find((entry) => entry.id === appState.selectedItemId);
+      if (!item) {
+        root.innerHTML = fallbackView("商品详情", "没找到这件商品。", "go-home");
+        return;
+      }
+      const platform = getPlatform(item.platform);
+      const status = statusMap[item.status];
+      const comparisons = getComparisons(item.price);
+      const itemTypeMeta = getItemTypeMeta(item.itemType || inferItemType(item.name, item.reason));
+      root.innerHTML = `
+        <div class="topbar">
+          <div>
+            <h2>商品详情</h2>
+            <div class="subtitle">再看一遍你当时到底为什么想买。</div>
+          </div>
+          <button class="icon-btn pressable" data-action="go-home" aria-label="返回首页">←</button>
+        </div>
+
+        ${renderQuoteBanner(item.status === "judging" ? "deciding" : "waiting")}
+
+        <div class="card hero-card">
+          <div class="detail-hero">
+            <div class="detail-emoji">${status.emoji}</div>
+            <div>
+              <div class="meta">${platform.emoji}${platform.label} · ${itemTypeMeta.emoji}${itemTypeMeta.label}</div>
+              <div class="item-title">${escapeHtml(item.name)}</div>
+              <div class="subtitle">${status.text}${item.status === "cooling" ? " · " + timeLeft(item.deadlineAt) : ""}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h3 style="margin:0;">物品信息</h3>
+            ${item.status === "judging" ? `<button class="ghost-btn icon-btn pressable" data-action="go-judgment" data-id="${item.id}" aria-label="前往审判">⚖️</button>` : ""}
+          </div>
+          <div class="detail-grid">
+            <div class="detail-stat">
+              <span>价格</span>
+              <strong>${currency(item.price)}</strong>
+            </div>
+            <div class="detail-stat">
+              <span>欲望等级</span>
+              <strong class="hearts" aria-label="欲望等级">${hearts(item.desireLevel, item.id)}</strong>
+            </div>
+            <div class="detail-stat">
+              <span>关进仓日期</span>
+              <strong>${formatDate(item.createdAt)}</strong>
+            </div>
+            <div class="detail-stat">
+              <span>冷静截止</span>
+              <strong>${formatDate(item.deadlineAt)}</strong>
+            </div>
+          </div>
+          <div class="qa-card" style="margin-top: 14px;">
+            <strong>想买理由</strong>
+            <div>${escapeHtml(item.reason || "当时没写，说明更要谨慎。")}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">如果换一种花法</h3>
+          <div class="comparison-grid">
+            ${comparisons.map((entry) => `
+              <div class="comparison-card">
+                <span>趣味对比</span>
+                <strong>${escapeHtml(entry.title)}</strong>
+                <div class="helper-text">${escapeHtml(entry.meta)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        ${renderNoBuyGuide({ scope: "item", itemId: item.id, open: item.noBuyGuideOpen !== false }, item.noBuyGuide, item.itemType || inferItemType(item.name, item.reason))}
+
+        <div class="card">
+          <h3 style="margin-top:0;">灵魂三问</h3>
+          ${SOUL_QUESTIONS.map((question, index) => `
+            <div class="qa-card">
+              <strong>${index + 1}. ${question}</strong>
+              <div>${escapeHtml(item.answers[index] || "还没回答")}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderJudgment() {
+      const root = document.getElementById("view-judgment");
+      let item = appState.items.find((entry) => entry.id === appState.selectedItemId && entry.status === "judging");
+      if (!item) {
+        item = appState.items.find((entry) => entry.status === "judging");
+        if (item) appState.selectedItemId = item.id;
+      }
+
+      if (!item) {
+        root.innerHTML = `
+          <div class="topbar">
+            <div>
+              <h2>最终审判</h2>
+              <div class="subtitle">冷静期还没结束，暂时没有候审商品。</div>
+            </div>
+          </div>
+          ${renderQuoteBanner("waiting")}
+          <div class="card empty-state">
+            <span class="emoji">⚖️</span>
+            <div>当前没有待判决的商品</div>
+            <div class="helper-text">等冷静中的商品到期，或者去首页点开一件待判决商品。</div>
+          </div>
+        `;
+        return;
+      }
+
+      const platform = getPlatform(item.platform);
+      const comparisons = getComparisons(item.price).slice(0, 2);
+      const itemTypeMeta = getItemTypeMeta(item.itemType || inferItemType(item.name, item.reason));
+      root.innerHTML = `
+        <div class="topbar">
+          <div>
+            <h2>最终审判</h2>
+            <div class="subtitle">现在请你认真决定：是理性，还是付款。</div>
+          </div>
+          <button class="icon-btn pressable" data-action="open-item" data-id="${item.id}" aria-label="查看详情">👁️</button>
+        </div>
+
+        ${renderQuoteBanner("deciding")}
+
+        <div class="card hero-card">
+          <div class="row-between">
+            <div>
+              <div class="meta">${platform.emoji}${platform.label} · ${itemTypeMeta.emoji}${itemTypeMeta.label}</div>
+              <div class="item-title">${escapeHtml(item.name)}</div>
+            </div>
+            <div class="price">${currency(item.price)}</div>
+          </div>
+          <div class="helper-text">冷静了 ${item.cooldownDays} 天，轮到你给它一个结论。</div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">灵魂三问复盘</h3>
+          <div class="qa-card">
+            <strong>想买理由</strong>
+            <div>${escapeHtml(item.reason || "当时没写理由。")}</div>
+          </div>
+          ${SOUL_QUESTIONS.map((question, index) => `
+            <div class="qa-card">
+              <strong>${index + 1}. ${question}</strong>
+              <div>${escapeHtml(item.answers[index] || "未填写")}</div>
+            </div>
+          `).join("")}
+
+          <div class="comparison-grid">
+            ${comparisons.map((entry) => `
+              <div class="comparison-card">
+                <span>如果换个方向</span>
+                <strong>${escapeHtml(entry.title)}</strong>
+              </div>
+            `).join("")}
+          </div>
+
+          ${renderNoBuyGuide({ scope: "item", itemId: item.id, open: item.noBuyGuideOpen !== false }, item.noBuyGuide, item.itemType || inferItemType(item.name, item.reason))}
+
+          <div class="judgment-actions">
+            <button class="decision-btn decision-skip pressable" data-action="decide" data-id="${item.id}" data-decision="abandoned">🎉 想通了，不买了</button>
+            <button class="decision-btn decision-buy pressable" data-action="decide" data-id="${item.id}" data-decision="bought">🛒 还是要买</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAchievements() {
+      const root = document.getElementById("view-achievements");
+      const stats = getAchievementStats();
+      const timeline = getTimelineEvents();
+      const level = getCoolnessLevel();
+      const pendingItem = appState.items.find((item) => item.id === appState.pendingJournalItemId);
+      const journalEntry = pendingItem ? (appState.journal[pendingItem.id] || {
+        impulse: pendingItem.desireLevel,
+        feeling: "",
+        nextPlan: QUICK_PLANS[0]
+      }) : null;
+
+      root.innerHTML = `
+        <div class="topbar">
+          <div>
+            <h2>成就</h2>
+            <div class="subtitle">每一次忍住，都是给未来账户回血。</div>
+          </div>
+          <button class="icon-btn pressable" data-action="go-home" aria-label="返回首页">←</button>
+        </div>
+
+        ${renderQuoteBanner(stats.savedAmount > 0 ? "saving" : "waiting")}
+
+        <div class="card hero-card">
+          <div class="meta">累计省下</div>
+          <div class="save-amount" data-count="${stats.savedAmount}">${currency(stats.savedAmount)}</div>
+          <div class="helper-text">这些钱，都是被你亲手从购物车里拦下来的。</div>
+          <div class="stats-row">
+            <div class="detail-stat">
+              <span>成功拦截</span>
+              <strong>${stats.interceptedItems.length}</strong>
+            </div>
+            <div class="detail-stat">
+              <span>解锁成就</span>
+              <strong>${stats.unlocked}</strong>
+            </div>
+            <div class="detail-stat">
+              <span>最高单笔</span>
+              <strong>${currency(stats.highestIntercept)}</strong>
+            </div>
+          </div>
+          <div class="achievement-ribbon">${level.current.badge} ${level.current.title} · 连续冷静 ${appState.meta.streak} 天</div>
+        </div>
+
+        ${pendingItem ? renderJournalCard(pendingItem, journalEntry) : ""}
+
+        <div class="card">
+          <h3 style="margin-top:0;">里程碑</h3>
+          ${stats.milestones.map((milestone) => {
+            const ratio = milestone.target === 0 ? 0 : Math.min((milestone.current / milestone.target) * 100, 100);
+            const suffix = milestone.title.includes("拦截") || milestone.title.includes("一年")
+              ? `${milestone.current}/${milestone.target} 次`
+              : `${currency(milestone.current)} / ${currency(milestone.target)}`;
+            return `
+              <div class="milestone">
+                <div class="row-between">
+                  <strong>${milestone.title}</strong>
+                  <span class="meta">${suffix}</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:${ratio}%"></div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">每日打卡</h3>
+          <div class="checkin-grid">
+            <div class="checkin-card">
+              <span>连续冷静天数</span>
+              <strong>${appState.meta.streak} 天</strong>
+            </div>
+            <div class="checkin-card">
+              <span>最近访问</span>
+              <strong>${(appState.meta.visits || []).slice(0, 5).join(" · ") || "今天开始也不晚"}</strong>
+            </div>
+          </div>
+          <div class="helper-text">${appState.meta.streak >= 5 ? "连胜加成已开启：你已经把冷静练成了一种习惯。" : "每天打开一次，让理性变成肌肉记忆。"}</div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">事件时间线</h3>
+          <div class="timeline">
+            ${timeline.length ? timeline.map((entry) => `
+              <div class="timeline-item">
+                <small>${formatDate(entry.when)}</small>
+                <div><strong>${escapeHtml(entry.item.name)}</strong></div>
+                <div class="meta">${entry.action}</div>
+              </div>
+            `).join("") : `<div class="helper-text">还没有足够的记录，先开始你的第一笔拦截。</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJournalCard(item, entry) {
+      return `
+        <div class="card journal-panel">
+          <h3 style="margin-top:0;">决策日记</h3>
+          <div class="helper-text">给这次选择留一个备注，下次遇到类似情况会更轻松。</div>
+          <div class="qa-card journal-prompt">
+            <strong>当时的冲动指数: <span class="impulse-flames">${staticHearts(entry.impulse || item.desireLevel)}</span></strong>
+            <div>${escapeHtml(item.name)} · ${currency(item.price)}</div>
+          </div>
+          <div class="field">
+            <label class="label" for="journal-feeling">冷静后的真实感受</label>
+            <textarea class="textarea" id="journal-feeling" data-journal-field="feeling" data-id="${item.id}" placeholder="比如：其实没有那么需要，更多是被营销氛围带着走。">${escapeHtml(entry.feeling || "")}</textarea>
+          </div>
+          <div class="field">
+            <span class="label">下次遇到类似情况我会</span>
+            <div class="journal-grid">
+              ${QUICK_PLANS.map((plan) => `
+                <button type="button" class="journal-option pressable ${entry.nextPlan === plan ? "selected" : ""}" data-action="journal-plan" data-id="${item.id}" data-value="${escapeAttr(plan)}">
+                  ${escapeHtml(plan)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          <button class="primary-btn pressable" data-action="save-journal" data-id="${item.id}">保存这次复盘</button>
+        </div>
+      `;
+    }
+
+    function fallbackView(title, text, action) {
+      return `
+        <div class="topbar">
+          <div>
+            <h2>${title}</h2>
+            <div class="subtitle">${text}</div>
+          </div>
+          <button class="icon-btn pressable" data-action="${action}">←</button>
+        </div>
+      `;
+    }
+
+    function renderQuoteOnly() {
+      document.querySelectorAll("[data-quote-context]").forEach((banner) => {
+        const context = banner.dataset.quoteContext || appState.ui.quoteContext;
+        banner.innerHTML = `
+          <div class="quote-icon">💬</div>
+          <div>${escapeHtml(getCurrentQuote(context))}</div>
+        `;
+      });
+    }
+
+    function renderMascot() {
+      const bubble = document.getElementById("mascot-message");
+      const body = document.getElementById("mascot-body");
+      const mascot = document.getElementById("mascot");
+      if (!bubble || !body || !mascot) return;
+      bubble.textContent = appState.ui.mascotText;
+      body.textContent = getMascotFace();
+      mascot.classList.toggle("is-celebrating", appState.ui.mascotMood === "cheering");
+    }
+
+    function bindCommonEvents() {
+      document.querySelectorAll("[data-nav]").forEach((button) => {
+        button.onclick = () => {
+          const target = button.dataset.nav;
+          if (target === "judgment") {
+            const judgingItem = appState.items.find((item) => item.status === "judging");
+            openView("judgment", { itemId: judgingItem ? judgingItem.id : null });
+            return;
+          }
+          openView(target);
+        };
+      });
+
+      document.querySelectorAll("[data-action]").forEach((element) => {
+        element.onclick = (event) => {
+          event.stopPropagation();
+          handleAction(element.dataset.action, element.dataset, element);
+        };
+      });
+
+      const inputs = document.querySelectorAll("#view-add input[name], #view-add textarea[name]");
+      inputs.forEach((input) => {
+        input.oninput = () => syncFormInput(input);
+      });
+
+      document.querySelectorAll("#view-add [data-field]").forEach((button) => {
+        button.onclick = () => {
+          const field = button.dataset.field;
+          const value = button.dataset.value;
+          appState.addForm[field] = field === "platform" || field === "itemType" ? value : Number(value);
+          renderAdd();
+          bindCommonEvents();
+        };
+      });
+
+      document.querySelectorAll("[data-journal-field]").forEach((element) => {
+        element.oninput = () => syncJournalField(element);
+      });
+    }
+
+    function syncFormInput(input) {
+      const { name } = input;
+      if (name.startsWith("answer-")) {
+        const index = Number(input.dataset.answerIndex);
+        appState.addForm.answers[index] = input.value;
+        return;
+      }
+      if (name === "shareText") {
+        appState.addForm.shareText = input.value;
+        updateShareParserPreview();
+        return;
+      }
+      appState.addForm[name] = input.value;
+    }
+
+    function updateShareParserPreview() {
+      const container = document.getElementById("share-parser-result");
+      if (!container) return;
+      const parsed = parseShareText(appState.addForm.shareText);
+      const platformMeta = getPlatform(parsed.platform);
+      const hasText = !!String(appState.addForm.shareText || "").trim();
+      const hasResult = hasText && (parsed.title || parsed.price !== null || parsed.url || parsed.platform !== "other");
+      container.className = "share-result" + (hasResult ? "" : " placeholder");
+      container.innerHTML = hasResult ? `
+        <div class="share-result-top">
+          <div class="share-platform-icon">${platformMeta.emoji}</div>
+          <div class="share-platform-copy">
+            <strong>${platformMeta.label}</strong>
+            <div class="meta">检测到平台来源</div>
+            <div class="confidence-row">
+              <div class="confidence-bar"><div class="confidence-fill" style="width:${parsed.confidence * 100}%"></div></div>
+              <span class="meta">置信度 ${parsed.confidence}</span>
+            </div>
+          </div>
+        </div>
+        <div class="share-result-grid">
+          <div class="share-result-item">
+            <span>提取标题</span>
+            <strong>${escapeHtml(parsed.title || "暂未识别")}</strong>
+          </div>
+          <div class="share-result-item">
+            <span>提取价格</span>
+            <strong>${parsed.price !== null && !Number.isNaN(parsed.price) ? currency(parsed.price) : "暂未识别"}</strong>
+          </div>
+          <div class="share-result-item">
+            <span>提取链接</span>
+            ${parsed.url ? `<a href="${escapeAttr(parsed.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(parsed.url)}</a>` : `<strong>暂未识别</strong>`}
+          </div>
+        </div>
+      ` : `
+        <strong>解析结果会显示在这里</strong>
+        <div class="helper-text">支持识别平台、标题、价格、链接，并给出一个 0-1 的解析置信度。</div>
+      `;
+    }
+
+    function syncJournalField(element) {
+      const itemId = element.dataset.id;
+      if (!itemId) return;
+      const item = appState.items.find((entry) => entry.id === itemId);
+      const existing = appState.journal[itemId] || {
+        impulse: item ? item.desireLevel : 3,
+        feeling: "",
+        nextPlan: QUICK_PLANS[0]
+      };
+      appState.journal[itemId] = {
+        ...existing,
+        feeling: element.value
+      };
+    }
+
+    function handleAction(action, dataset, element) {
+      if (action === "go-home") openView("home");
+      if (action === "go-add") openView("add");
+      if (action === "go-achievements") openView("achievements");
+      if (action === "go-judgment") openView("judgment", { itemId: dataset.id });
+      if (action === "open-item") openView("detail", { itemId: dataset.id });
+      if (action === "submit-add") submitAddForm();
+      if (action === "switch-add-mode") switchAddMode(dataset.mode);
+      if (action === "fill-share-sample") fillShareSample(dataset.sample);
+      if (action === "quick-add-share") quickAddFromShare();
+      if (action === "close-share-confirm") closeShareConfirm();
+      if (action === "confirm-share-submit") confirmShareSubmit();
+      if (action === "decide") applyDecision(dataset.id, dataset.decision);
+      if (action === "pulse-heart") pulseHeart(dataset.id, element);
+      if (action === "toggle-add-guide") toggleAddGuide();
+      if (action === "toggle-item-guide") toggleItemGuide(dataset.id);
+      if (action === "toggle-add-reason") toggleAddReason(dataset.reasonId);
+      if (action === "favorite-add-reason") toggleAddReasonFavorite(dataset.reasonId);
+      if (action === "toggle-item-reason") toggleItemReason(dataset.id, dataset.reasonId);
+      if (action === "favorite-item-reason") toggleItemReasonFavorite(dataset.id, dataset.reasonId);
+      if (action === "toggle-add-checklist") toggleAddChecklist(dataset.checkId);
+      if (action === "toggle-item-checklist") toggleItemChecklist(dataset.id, dataset.checkId);
+      if (action === "journal-plan") setJournalPlan(dataset.id, dataset.value);
+      if (action === "save-journal") saveJournal(dataset.id);
+    }
+
+    function submitAddForm() {
+      const form = appState.addForm;
+      if (!form.name.trim()) {
+        alert("先填商品名称。");
+        return;
+      }
+      if (!String(form.price).trim() || Number(form.price) <= 0) {
+        alert("价格要大于 0。");
+        return;
+      }
+      if (!form.reason.trim()) {
+        alert("把想买理由写下来。");
+        return;
+      }
+
+      const now = Date.now();
+      const cooldownMs = Number(form.cooldownDays) * 24 * 60 * 60 * 1000;
+      const itemType = form.itemType || inferItemType(form.name, form.reason);
+      const newItem = {
+        id: makeId(),
+        name: form.name.trim(),
+        itemType,
+        platform: form.platform,
+        price: Number(form.price),
+        desireLevel: Number(form.desireLevel),
+        cooldownDays: Number(form.cooldownDays),
+        reason: form.reason.trim(),
+        answers: form.answers.map((answer) => answer.trim()),
+        createdAt: now,
+        deadlineAt: now + cooldownMs,
+        status: "cooling",
+        decidedAt: null,
+        noBuyGuideOpen: form.noBuyGuideOpen !== false,
+        noBuyGuide: normalizeGuideState(form.noBuyGuide)
+      };
+
+      appState.items.unshift(newItem);
+      awardCoolness(10, "add");
+      updateMascot("happy", "收到，这件先交给我帮你看着。");
+      saveData();
+      appState.addForm = defaultFormState();
+      closeShareConfirm();
+      showToast("已加入冷静仓，先别急着下单。");
+      openView("home");
+    }
+
+    function switchAddMode(mode) {
+      appState.addForm.addMode = mode === "share" ? "share" : "manual";
+      renderAdd();
+      bindCommonEvents();
+    }
+
+    function fillShareSample(sampleKey) {
+      const sampleMap = {
+        taobao: SHARE_SAMPLE_TEXTS.taobao,
+        jd: SHARE_SAMPLE_TEXTS.jd,
+        pdd: SHARE_SAMPLE_TEXTS.pdd,
+        xhs: SHARE_SAMPLE_TEXTS.xhs
+      };
+      appState.addForm.shareText = sampleMap[sampleKey] || "";
+      const textarea = document.getElementById("share-text");
+      if (textarea) textarea.value = appState.addForm.shareText;
+      updateShareParserPreview();
+    }
+
+    function quickAddFromShare() {
+      const parsed = parseShareText(appState.addForm.shareText);
+      if (!String(appState.addForm.shareText || "").trim()) {
+        alert("先贴一段分享文案。");
+        return;
+      }
+      if (!parsed.title && parsed.price === null && !parsed.url) {
+        alert("这段分享内容暂时没解析出有效信息。");
+        return;
+      }
+      applyParsedShareToForm(parsed);
+      appState.ui.shareConfirm = parsed;
+      render();
+    }
+
+    function applyParsedShareToForm(parsed) {
+      const title = parsed.title || "未命名分享商品";
+      const price = parsed.price !== null && !Number.isNaN(parsed.price) ? parsed.price : "";
+      const platform = parsed.platform === "other" ? appState.addForm.platform : parsed.platform;
+      appState.addForm = {
+        ...appState.addForm,
+        name: title,
+        price,
+        platform,
+        itemType: inferItemType(title, appState.addForm.shareText),
+        reason: "分享内容触发心动，先放进冷静仓观察一下。" + (parsed.url ? " 原始链接：" + parsed.url : " 这次没有识别出清晰链接。"),
+        addMode: "share"
+      };
+    }
+
+    function renderShareConfirmModal() {
+      const modal = document.getElementById("share-confirm-modal");
+      if (!modal) return;
+      const parsed = appState.ui.shareConfirm;
+      if (!parsed) {
+        modal.classList.remove("show");
+        modal.setAttribute("aria-hidden", "true");
+        modal.innerHTML = "";
+        return;
+      }
+      const platform = getPlatform(parsed.platform);
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+      modal.innerHTML = `
+        <div class="modal-card">
+          <h3>确认快速添加</h3>
+          <div class="subtitle">已把解析结果带入表单。确认后会直接加入冷静仓。</div>
+          <div class="share-result" style="margin-top:14px;">
+            <div class="share-result-top">
+              <div class="share-platform-icon">${platform.emoji}</div>
+              <div class="share-platform-copy">
+                <strong>${platform.label}</strong>
+                <div class="meta">置信度 ${parsed.confidence}</div>
+              </div>
+            </div>
+            <div class="share-result-grid">
+              <div class="share-result-item">
+                <span>标题</span>
+                <strong>${escapeHtml(appState.addForm.name)}</strong>
+              </div>
+              <div class="share-result-item">
+                <span>价格</span>
+                <strong>${appState.addForm.price ? currency(appState.addForm.price) : "未识别"}</strong>
+              </div>
+              <div class="share-result-item">
+                <span>链接</span>
+                ${parsed.url ? `<a href="${escapeAttr(parsed.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(parsed.url)}</a>` : `<strong>未识别</strong>`}
+              </div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="ghost-btn pressable" data-action="close-share-confirm" style="border-radius:18px; padding:14px 16px;">再看看</button>
+            <button type="button" class="primary-btn pressable" data-action="confirm-share-submit">确认添加</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeShareConfirm() {
+      appState.ui.shareConfirm = null;
+      renderShareConfirmModal();
+    }
+
+    function confirmShareSubmit() {
+      submitAddForm();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("app-toast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add("show");
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    function applyDecision(itemId, decision) {
+      const target = appState.items.find((item) => item.id === itemId);
+      appState.items = appState.items.map((item) => {
+        if (item.id !== itemId) return item;
+        return {
+          ...item,
+          status: decision,
+          decidedAt: Date.now()
+        };
+      });
+
+      if (target) {
+        appState.pendingJournalItemId = itemId;
+        appState.journal[itemId] = appState.journal[itemId] || {
+          impulse: target.desireLevel,
+          feeling: "",
+          nextPlan: QUICK_PLANS[0]
+        };
+      }
+
+      if (decision === "abandoned" && target) {
+        awardCoolness(25, "saving");
+        updateMascot("cheering", "这一波守住得漂亮，我替你的钱包开心。");
+        triggerCelebration(target.price);
+      } else {
+        awardCoolness(5, "deciding");
+        updateMascot("gentle", "你认真想过了，这个决定同样值得尊重。");
+      }
+
+      saveData();
+      openView("achievements");
+    }
+
+    function pulseHeart(itemId, element) {
+      if (element) {
+        element.classList.remove("is-pulsing");
+        void element.offsetWidth;
+        element.classList.add("is-pulsing");
+      }
+      appState.meta.favorites[itemId] = true;
+      setQuoteContext("saving");
+      updateMascot("happy", "给自己一点鼓励也很好，慢慢来。");
+      saveData();
+    }
+
+    function setJournalPlan(itemId, value) {
+      const item = appState.items.find((entry) => entry.id === itemId);
+      const existing = appState.journal[itemId] || {
+        impulse: item ? item.desireLevel : 3,
+        feeling: "",
+        nextPlan: QUICK_PLANS[0]
+      };
+      appState.journal[itemId] = { ...existing, nextPlan: value };
+      renderAchievements();
+      bindCommonEvents();
+    }
+
+    function toggleValue(list, value) {
+      const set = new Set(Array.isArray(list) ? list : []);
+      if (set.has(value)) set.delete(value);
+      else set.add(value);
+      return Array.from(set);
+    }
+
+    function toggleAddGuide() {
+      appState.addForm.noBuyGuideOpen = !appState.addForm.noBuyGuideOpen;
+      renderAdd();
+      bindCommonEvents();
+    }
+
+    function toggleItemGuide(itemId) {
+      appState.items = appState.items.map((item) => item.id === itemId ? {
+        ...item,
+        noBuyGuideOpen: item.noBuyGuideOpen === false
+      } : item);
+      saveData();
+      render();
+    }
+
+    function toggleAddReason(reasonId) {
+      appState.addForm.noBuyGuide = normalizeGuideState(appState.addForm.noBuyGuide);
+      appState.addForm.noBuyGuide.selectedReasons = toggleValue(appState.addForm.noBuyGuide.selectedReasons, reasonId);
+      renderAdd();
+      bindCommonEvents();
+    }
+
+    function toggleAddReasonFavorite(reasonId) {
+      appState.addForm.noBuyGuide = normalizeGuideState(appState.addForm.noBuyGuide);
+      appState.addForm.noBuyGuide.favoriteReasons = toggleValue(appState.addForm.noBuyGuide.favoriteReasons, reasonId);
+      renderAdd();
+      bindCommonEvents();
+    }
+
+    function toggleAddChecklist(checkId) {
+      appState.addForm.noBuyGuide = normalizeGuideState(appState.addForm.noBuyGuide);
+      appState.addForm.noBuyGuide.checklist = toggleValue(appState.addForm.noBuyGuide.checklist, checkId);
+      renderAdd();
+      bindCommonEvents();
+    }
+
+    function updateItemGuide(itemId, updater) {
+      let changed = false;
+      appState.items = appState.items.map((item) => {
+        if (item.id !== itemId) return item;
+        changed = true;
+        const nextGuide = normalizeGuideState(item.noBuyGuide);
+        updater(nextGuide, item);
+        return { ...item, noBuyGuide: nextGuide };
+      });
+      if (!changed) return;
+      saveData();
+      render();
+    }
+
+    function toggleItemReason(itemId, reasonId) {
+      updateItemGuide(itemId, (guide) => {
+        guide.selectedReasons = toggleValue(guide.selectedReasons, reasonId);
+      });
+    }
+
+    function toggleItemReasonFavorite(itemId, reasonId) {
+      updateItemGuide(itemId, (guide) => {
+        guide.favoriteReasons = toggleValue(guide.favoriteReasons, reasonId);
+      });
+    }
+
+    function toggleItemChecklist(itemId, checkId) {
+      updateItemGuide(itemId, (guide) => {
+        guide.checklist = toggleValue(guide.checklist, checkId);
+      });
+    }
+
+    function saveJournal(itemId) {
+      const entry = appState.journal[itemId];
+      if (!entry || !String(entry.feeling || "").trim()) {
+        alert("写一句冷静后的真实感受，再保存。");
+        return;
+      }
+      appState.journal[itemId] = { ...entry, feeling: entry.feeling.trim(), savedAt: Date.now() };
+      appState.pendingJournalItemId = null;
+      awardCoolness(12, "saving");
+      updateMascot("happy", "这条复盘会让下次的你更快清醒。");
+      saveData();
+      renderAchievements();
+      renderMascot();
+      bindCommonEvents();
+      animateCounters();
+    }
+
+    function triggerCelebration(amount) {
+      const layer = document.getElementById("event-layer");
+      if (!layer) return;
+      layer.innerHTML = "";
+
+      const colors = ["#00d4aa", "#36d399", "#ffd369", "#ff6b6b", "#8debd8"];
+      for (let index = 0; index < 20; index += 1) {
+        const confetti = document.createElement("span");
+        confetti.className = "confetti";
+        confetti.style.left = Math.random() * 100 + "%";
+        confetti.style.top = 18 + Math.random() * 20 + "%";
+        confetti.style.background = colors[index % colors.length];
+        confetti.style.animationDelay = (Math.random() * 0.15) + "s";
+        confetti.style.transform = "translateY(0) rotate(" + (Math.random() * 180) + "deg)";
+        layer.appendChild(confetti);
+      }
+
+      const saving = document.createElement("div");
+      saving.className = "floating-save";
+      saving.textContent = "+" + currency(amount);
+      layer.appendChild(saving);
+
+      const sparkle = document.createElement("span");
+      sparkle.className = "sparkle";
+      layer.appendChild(sparkle);
+
+      window.setTimeout(() => {
+        layer.innerHTML = "";
+        renderMascot();
+      }, 2000);
+    }
+
+    function animateCounters() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      document.querySelectorAll("[data-count]").forEach((element) => {
+        const target = Number(element.dataset.count || 0);
+        if (Number.isNaN(target)) return;
+        const duration = 900;
+        const start = performance.now();
+        const from = 0;
+
+        function tick(now) {
+          const ratio = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - ratio, 3);
+          const value = from + (target - from) * eased;
+          element.textContent = currency(value);
+          if (ratio < 1) requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function syncMascotPosition() {
+      const mascot = document.getElementById("mascot");
+      if (!mascot) return;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const offset = Math.max(0, Math.min(scrollTop * 0.12, 84));
+      mascot.style.transform = "translateY(" + offset + "px)";
+    }
+
+    function initPullToRefresh() {
+      const shell = document.getElementById("phone-shell");
+      const indicator = document.getElementById("pull-indicator");
+      if (!shell || !indicator) return;
+      let startY = 0;
+      let pulling = false;
+
+      shell.addEventListener("touchstart", (event) => {
+        if ((window.scrollY || document.documentElement.scrollTop || 0) > 4) return;
+        startY = event.touches[0].clientY;
+        pulling = true;
+      }, { passive: true });
+
+      shell.addEventListener("touchmove", (event) => {
+        if (!pulling) return;
+        const delta = event.touches[0].clientY - startY;
+        if (delta <= 0) {
+          indicator.classList.remove("active", "ready");
+          return;
+        }
+        indicator.classList.add("active");
+        indicator.classList.toggle("ready", delta > 72);
+        indicator.textContent = delta > 72 ? "松手刷新冷静值" : "下拉刷新冷静值";
+      }, { passive: true });
+
+      shell.addEventListener("touchend", () => {
+        if (!pulling) return;
+        const ready = indicator.classList.contains("ready");
+        indicator.classList.remove("active", "ready");
+        indicator.textContent = "下拉刷新冷静值";
+        pulling = false;
+        if (ready) {
+          appState.meta.pullRefreshCount += 1;
+          updateMascot("happy", "刷新完毕，继续帮你看住钱包。");
+          rotateQuote();
+          render();
+          saveData();
+        }
+      }, { passive: true });
+    }
+
+    function initScrollBehavior() {
+      window.addEventListener("scroll", syncMascotPosition, { passive: true });
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replace(/"/g, "&quot;");
+    }
+
+    loadData();
+    render();
+    initPullToRefresh();
+    initScrollBehavior();
+
+    setInterval(() => {
+      if (appState.currentView === "home" || appState.currentView === "detail" || appState.currentView === "judgment") {
+        render();
+      } else {
+        normalizeStatuses();
+      }
+    }, 60 * 1000);
+
+    setInterval(() => {
+      rotateQuote();
+    }, 7000);
+  </script>
+</body>
+</html>

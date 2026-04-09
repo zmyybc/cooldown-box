@@ -1,0 +1,17 @@
+MOBILE_API_DRIVER=http
+MOBILE_API_HTTP_BASE_URL=https://your-mobile-api.example.com
+
+# Optional auth
+MOBILE_API_HTTP_AUTH_BEARER=replace-with-token
+
+# Optional transport tuning
+MOBILE_API_HTTP_TIMEOUT_MS=15000
+
+# Optional extra upstream headers as JSON
+MOBILE_API_HTTP_EXTRA_HEADERS={"X-Env":"staging","X-App":"cooldown-box"}
+
+# Optional local bridge port
+PORT=8091
+
+# Use with:
+# scripts/run_mobile_gateway_remote.sh MOBILE_GATEWAY_REMOTE_ENV.example

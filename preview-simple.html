@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>省钱任意门</title>
+  <style>
+    :root {
+      --primary: #00D4AA;
+      --primary-deep: #00b28e;
+      --accent: #FF6B6B;
+      --bg: #FAFAF9;
+      --card: rgba(255, 255, 255, 0.88);
+      --text: #1C1917;
+      --muted: #A8A29E;
+      --line: rgba(28, 25, 23, 0.08);
+      --shadow: 0 24px 60px rgba(28, 25, 23, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+      --ease: 220ms cubic-bezier(.2, .8, .2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top left, rgba(0, 212, 170, 0.12), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(255, 107, 107, 0.10), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(100%, 430px);
+      min-height: calc(100vh - 32px);
+      position: relative;
+      overflow: hidden;
+      border-radius: 32px;
+      background: rgba(250, 250, 249, 0.76);
+      box-shadow: 0 30px 70px rgba(28, 25, 23, 0.12);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .view {
+      display: none;
+      min-height: calc(100vh - 32px);
+      padding: 24px 20px 28px;
+      animation: fadeUp 360ms var(--ease);
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view.decision-view.active {
+      justify-content: space-between;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .ghost-btn, .mini-link {
+      color: var(--muted);
+      font-size: 14px;
+      transition: transform var(--ease), color var(--ease);
+    }
+
+    .ghost-btn:active, .mini-link:active, .action-card:active, .cta:active, .chip-btn:active, .back-btn:active {
+      transform: scale(0.98);
+    }
+
+    .hero {
+      padding: 22px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72));
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr 132px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .hero-number {
+      font-size: clamp(42px, 10vw, 58px);
+      line-height: 0.95;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-sub {
+      margin-top: 8px;
+      font-size: 15px;
+      color: rgba(28, 25, 23, 0.75);
+    }
+
+    .ring {
+      width: 132px;
+      height: 132px;
+      margin-left: auto;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      stroke: rgba(28, 25, 23, 0.08);
+    }
+
+    .ring-fg {
+      stroke: var(--primary);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 600ms var(--ease);
+      filter: drop-shadow(0 0 8px rgba(0, 212, 170, 0.2));
+    }
+
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .ring-count {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .ring-copy {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .add-trigger {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--primary), #70eacb);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 20px 45px rgba(0, 212, 170, 0.24);
+      transition: transform var(--ease), box-shadow var(--ease);
+    }
+
+    .add-trigger strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .add-trigger span {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .section {
+      margin-top: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .attention-list, .archive-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .item-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--card);
+      box-shadow: 0 14px 30px rgba(28, 25, 23, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .item-card.attention::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.5);
+      animation: pulse 1.8s infinite;
+    }
+
+    .item-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: rgba(0, 212, 170, 0.12);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex: none;
+    }
+
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-name {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-price {
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .empty {
+      padding: 24px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px dashed rgba(28, 25, 23, 0.12);
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form-head {
+      margin-top: 12px;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 40px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .page-copy {
+      margin-top: 10px;
+      color: rgba(28, 25, 23, 0.7);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .input-shell {
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.84);
+    }
+
+    .hero-input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 24px;
+      line-height: 1.35;
+      font-weight: 700;
+      padding: 6px 0 12px;
+    }
+
+    .hero-input::placeholder {
+      color: #c2bdb8;
+      font-weight: 600;
+    }
+
+    .hint-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(0, 212, 170, 0.1);
+      color: rgba(28, 25, 23, 0.8);
+      font-size: 13px;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .field-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.76);
+      border: 1px solid rgba(28, 25, 23, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field-value {
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .field-input {
+      width: 110px;
+      border: 0;
+      outline: none;
+      background: rgba(28, 25, 23, 0.04);
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .cta {
+      width: 100%;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--text), #3a352f);
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+      box-shadow: 0 16px 32px rgba(28, 25, 23, 0.18);
+      transition: transform var(--ease), opacity var(--ease);
+    }
+
+    .cta.secondary {
+      background: rgba(255,255,255,0.9);
+      color: var(--text);
+      box-shadow: none;
+      border: 1px solid rgba(28, 25, 23, 0.08);
+    }
+
+    .cta[disabled] {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .advanced-toggle {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .advanced-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(28,25,23,0.06);
+      gap: 12px;
+    }
+
+    .advanced-panel.open {
+      display: grid;
+    }
+
+    .advanced-panel textarea, .advanced-panel input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      border-radius: 14px;
+      background: rgba(28, 25, 23, 0.04);
+      padding: 12px 14px;
+      resize: none;
+    }
+
+    .decision-view {
+      background:
+        radial-gradient(circle at top, rgba(0, 212, 170, 0.12), transparent 34%),
+        radial-gradient(circle at bottom, rgba(255, 107, 107, 0.10), transparent 32%),
+        var(--bg);
+    }
+
+    .decision-main {
+      display: grid;
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .decision-head {
+      text-align: center;
+      padding: 12px 8px 0;
+    }
+
+    .decision-head .eyebrow {
+      margin-bottom: 10px;
+    }
+
+    .decision-item {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 42px);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+    }
+
+    .decision-price {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 10px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .action-card {
+      min-height: 238px;
+      padding: 18px;
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform var(--ease), box-shadow var(--ease);
+    }
+
+    .action-card.save {
+      background: linear-gradient(155deg, #12deb6, #00b28e);
+      color: white;
+      box-shadow: 0 24px 42px rgba(0, 212, 170, 0.26);
+    }
+
+    .action-card.buy {
+      background: rgba(255,255,255,0.84);
+      color: var(--text);
+      border: 1px solid rgba(28,25,23,0.08);
+      box-shadow: var(--shadow);
+    }
+
+    .action-kicker {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .action-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .action-amount {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .action-foot {
+      font-size: 14px;
+      line-height: 1.5;
+      opacity: 0.9;
+    }
+
+    .reason-card {
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(28,25,23,0.06);
+      box-shadow: var(--shadow);
+    }
+
+    .reason-title {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .reason-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      color: rgba(28, 25, 23, 0.82);
+    }
+
+    .footer-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .toast {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: rgba(28, 25, 23, 0.9);
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 18px 40px rgba(28,25,23,0.22);
+      transform: translateY(140%);
+      opacity: 0;
+      transition: transform 360ms var(--ease), opacity 360ms var(--ease);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(0, 212, 170, 0.2);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      font-weight: 800;
+      animation: popIn 360ms var(--ease);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-top: 10px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      flex: none;
+      padding: 12px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.76);
+      border: 1px solid rgba(28,25,23,0.08);
+      font-size: 13px;
+      color: rgba(28,25,23,0.8);
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.82);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px rgba(28,25,23,0.08);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.45);
+      }
+      70% {
+        box-shadow: 0 0 0 12px rgba(255, 107, 107, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+      }
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.6);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .ring {
+        margin: 8px auto 0;
+      }
+
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .action-card {
+        min-height: 178px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="view dashboard-view active" data-view="dashboard">
+      <div>
+        <div class="topbar">
+          <div class="brand">省钱任意门</div>
+          <button class="ghost-btn" id="toggleArchiveBtn" type="button">查看全部</button>
+        </div>
+
+        <div class="hero">
+          <div>
+            <div class="eyebrow">已为你守住冲动消费</div>
+            <div class="hero-number" id="savedNumber">¥0</div>
+            <div class="hero-sub" id="heroSubtitle">已守护钱包</div>
+          </div>
+
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="48" stroke-width="10" fill="none"></circle>
+              <circle class="ring-fg" id="ringProgress" cx="60" cy="60" r="48" stroke-width="10" fill="none"></circle>
+            </svg>
+            <div class="ring-label">
+              <div class="ring-count" id="coolingCount">0</div>
+              <div class="ring-copy">件冷静中</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="add-trigger" id="goAddBtn" type="button">
+          <div>
+            <strong>+ 添加商品</strong>
+            <span>3 步放进冷静箱</span>
+          </div>
+          <span>→</span>
+        </button>
+
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">需要你看一眼</div>
+          </div>
+          <div class="attention-list" id="attentionList"></div>
+        </div>
+
+        <div class="section" id="archiveSection" hidden>
+          <div class="section-head">
+            <div class="section-title">全部记录</div>
+            <button class="mini-link" id="collapseArchiveBtn" type="button">收起</button>
+          </div>
+          <div class="archive-list" id="archiveList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view add-view" data-view="add">
+      <div>
+        <div class="topbar">
+          <button class="back-btn" id="backToDashboardBtn" type="button" aria-label="返回">‹</button>
+          <div class="brand">添加商品</div>
+          <div style="width:40px"></div>
+        </div>
+
+        <div class="form-head">
+          <h1 class="page-title">粘贴链接<br>或直接输入名称</h1>
+          <div class="page-copy">只先做一件事。平台和冷静期会自动帮你猜。</div>
+        </div>
+
+        <div class="input-shell">
+          <input class="hero-input" id="itemInput" type="text" placeholder="淘宝链接 / iPhone 15 Pro / AirPods..." autocomplete="off">
+
+          <div class="hint-row">
+            <div class="chip">自动检测: <strong id="platformHint">未识别</strong></div>
+            <div class="chip">建议冷静期: <strong id="cooldownHint">3天</strong></div>
+          </div>
+        </div>
+
+        <div class="chip-row" id="quickAddRow"></div>
+
+        <div class="field-grid">
+          <div class="field-card">
+            <div>
+              <div class="field-label">价格</div>
+              <div class="field-value" id="pricePreview">¥99</div>
+            </div>
+            <input class="field-input" id="priceInput" type="number" min="0" step="1" placeholder="99">
+          </div>
+
+          <div class="field-card">
+            <div>
+              <div class="field-label">确认后到期时间</div>
+              <div class="field-value" id="expirePreview">3天后</div>
+            </div>
+            <div class="field-value" id="platformPreview">淘宝</div>
+          </div>
+        </div>
+
+        <button class="cta" id="confirmAddBtn" type="button" disabled>确认添加</button>
+
+        <button class="advanced-toggle" id="advancedToggleBtn" type="button">高级选项 ▼</button>
+
+        <div class="advanced-panel" id="advancedPanel">
+          <div>
+            <div class="field-label">心动指数（可选）</div>
+            <input id="desireInput" type="number" min="1" max="10" placeholder="1 - 10">
+          </div>
+          <div>
+            <div class="field-label">当时为什么不该买（可选）</div>
+            <textarea id="reasonInput" rows="4" placeholder="比如：等降价、家里已有类似款、真正需要时再买"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view decision-view" data-view="decision">
+      <div>
+        <div class="topbar">
+          <button class="back-btn" id="decisionBackBtn" type="button" aria-label="返回">‹</button>
+          <div class="brand">做个决定</div>
+          <div style="width:40px"></div>
+        </div>
+
+        <div class="decision-main">
+          <div class="decision-head">
+            <div class="eyebrow">一周前你想买</div>
+            <h2 class="decision-item" id="decisionName">iPhone 15 Pro</h2>
+            <div class="decision-price" id="decisionPrice">¥0</div>
+          </div>
+
+          <div class="action-grid">
+            <button class="action-card save" id="saveDecisionBtn" type="button">
+              <div>
+                <div class="action-kicker">不买</div>
+                <div class="action-title">省下来</div>
+              </div>
+              <div>
+                <div class="action-amount" id="saveAmount">¥0</div>
+                <div class="action-foot">一周后，你大概率会感谢现在的自己。</div>
+              </div>
+            </button>
+
+            <button class="action-card buy" id="buyDecisionBtn" type="button">
+              <div>
+                <div class="action-kicker">购买</div>
+                <div class="action-title">现在下单</div>
+              </div>
+              <div>
+                <div class="action-amount" id="buyAmount">支出 ¥0</div>
+                <div class="action-foot">一周后，确认它真的值这笔钱。</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="reason-card">
+            <div class="reason-title">当时你不想买的理由</div>
+            <ul class="reason-list" id="reasonList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <button class="cta secondary" id="snoozeBtn" type="button">再想 2 天</button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast">
+      <div class="toast-mark">✓</div>
+      <div id="toastText">已添加到冷静箱</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'cooldown-box-simple-v1';
+      const DAY = 24 * 60 * 60 * 1000;
+      const CIRC = 2 * Math.PI * 48;
+      const state = {
+        data: null,
+        view: 'dashboard',
+        currentDecisionId: null,
+        archiveOpen: false,
+        addDraft: {
+          input: '',
+          price: 99,
+          platform: '淘宝',
+          cooldownDays: 3,
+          reason: ''
+        }
+      };
+
+      const els = {
+        views: document.querySelectorAll('.view'),
+        savedNumber: document.getElementById('savedNumber'),
+        heroSubtitle: document.getElementById('heroSubtitle'),
+        ringProgress: document.getElementById('ringProgress'),
+        coolingCount: document.getElementById('coolingCount'),
+        attentionList: document.getElementById('attentionList'),
+        archiveList: document.getElementById('archiveList'),
+        archiveSection: document.getElementById('archiveSection'),
+        toggleArchiveBtn: document.getElementById('toggleArchiveBtn'),
+        collapseArchiveBtn: document.getElementById('collapseArchiveBtn'),
+        goAddBtn: document.getElementById('goAddBtn'),
+        backToDashboardBtn: document.getElementById('backToDashboardBtn'),
+        itemInput: document.getElementById('itemInput'),
+        platformHint: document.getElementById('platformHint'),
+        cooldownHint: document.getElementById('cooldownHint'),
+        priceInput: document.getElementById('priceInput'),
+        pricePreview: document.getElementById('pricePreview'),
+        expirePreview: document.getElementById('expirePreview'),
+        platformPreview: document.getElementById('platformPreview'),
+        confirmAddBtn: document.getElementById('confirmAddBtn'),
+        advancedToggleBtn: document.getElementById('advancedToggleBtn'),
+        advancedPanel: document.getElementById('advancedPanel'),
+        reasonInput: document.getElementById('reasonInput'),
+        desireInput: document.getElementById('desireInput'),
+        quickAddRow: document.getElementById('quickAddRow'),
+        decisionBackBtn: document.getElementById('decisionBackBtn'),
+        decisionName: document.getElementById('decisionName'),
+        decisionPrice: document.getElementById('decisionPrice'),
+        saveAmount: document.getElementById('saveAmount'),
+        buyAmount: document.getElementById('buyAmount'),
+        saveDecisionBtn: document.getElementById('saveDecisionBtn'),
+        buyDecisionBtn: document.getElementById('buyDecisionBtn'),
+        reasonList: document.getElementById('reasonList'),
+        snoozeBtn: document.getElementById('snoozeBtn'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText')
+      };
+
+      function createDemoState() {
+        const now = Date.now();
+        return {
+          totalSaved: 1250,
+          items: [
+            {
+              id: 'demo-1',
+              name: 'iPhone 15',
+              price: 7999,
+              platform: '淘宝',
+              cooldownDays: 7,
+              createdAt: now - 8 * DAY,
+              expiresAt: now - 1 * DAY,
+              status: 'cooling',
+              reason: '等 15 降价再买\n现有手机还能用'
+            },
+            {
+              id: 'demo-2',
+              name: 'AirPods Pro',
+              price: 1899,
+              platform: '京东',
+              cooldownDays: 5,
+              createdAt: now - 3 * DAY,
+              expiresAt: now + 2 * DAY,
+              status: 'cooling',
+              reason: '先看看现在的耳机还能不能再战半年'
+            },
+            {
+              id: 'demo-3',
+              name: '露营折叠椅',
+              price: 399,
+              platform: '小红书',
+              cooldownDays: 5,
+              createdAt: now - 11 * DAY,
+              expiresAt: now - 6 * DAY,
+              status: 'saved',
+              decisionAt: now - 6 * DAY,
+              reason: '上个月才买过一套类似的'
+            },
+            {
+              id: 'demo-4',
+              name: '咖啡机',
+              price: 699,
+              platform: '淘宝',
+              cooldownDays: 7,
+              createdAt: now - 10 * DAY,
+              expiresAt: now - 3 * DAY,
+              status: 'purchased',
+              decisionAt: now - 3 * DAY,
+              reason: '如果每天都用才值得'
+            }
+          ]
+        };
+      }
+
+      function loadData() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const demo = createDemoState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
+          return demo;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.items)) throw new Error('Invalid');
+          parsed.totalSaved = Number(parsed.totalSaved) || 0;
+          return parsed;
+        } catch (err) {
+          const demo = createDemoState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
+          return demo;
+        }
+      }
+
+      function persist() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      }
+
+      function formatCurrency(value) {
+        return '¥' + Math.round(Number(value) || 0).toLocaleString('zh-CN');
+      }
+
+      function detectPlatform(text) {
+        const input = (text || '').toLowerCase();
+        if (!input.trim()) return '淘宝';
+        if (/jd\.com|3\.cn|京东/.test(input)) return '京东';
+        if (/taobao|tmall|tb\.cn|淘宝|天猫/.test(input)) return '淘宝';
+        if (/xiaohongshu|xhslink|小红书|rednote/.test(input)) return '小红书';
+        if (/pinduoduo|yangkeduo|拼多多/.test(input)) return '拼多多';
+        if (/douyin|iesdouyin|抖音/.test(input)) return '抖音';
+        if (/bilibili|哔哩|b23\.tv/.test(input)) return '哔哩哔哩';
+        return '心愿清单';
+      }
+
+      function suggestCooldown(price) {
+        const p = Number(price) || 0;
+        if (p > 500) return 7;
+        if (p >= 100) return 5;
+        return 3;
+      }
+
+      function sanitizeName(text) {
+        const value = (text || '').trim();
+        if (!value) return '';
+        if (/^https?:\/\//i.test(value)) {
+          try {
+            const url = new URL(value);
+            const pathBits = decodeURIComponent(url.pathname).split('/').filter(Boolean);
+            return pathBits[pathBits.length - 1]?.slice(0, 24) || url.hostname.replace(/^www\./, '');
+          } catch (err) {
+            return value.slice(0, 24);
+          }
+        }
+        return value;
+      }
+
+      function getCoolingItems() {
+        return state.data.items.filter(item => item.status === 'cooling');
+      }
+
+      function getAttentionItems() {
+        const now = Date.now();
+        return getCoolingItems()
+          .filter(item => item.expiresAt <= now || item.expiresAt - now <= 3 * DAY)
+          .sort((a, b) => a.expiresAt - b.expiresAt);
+      }
+
+      function getArchivedItems() {
+        return state.data.items
+          .filter(item => item.status !== 'cooling')
+          .sort((a, b) => (b.decisionAt || 0) - (a.decisionAt || 0));
+      }
+
+      function relativeExpire(item) {
+        const diff = item.expiresAt - Date.now();
+        const days = Math.ceil(diff / DAY);
+        if (diff <= 0) return '到期了';
+        if (days <= 1) return '今天到期';
+        return '还有' + days + '天';
+      }
+
+      function getPrediction(status) {
+        return status === 'save' ? '一周后，你会感谢现在的自己。' : '一周后，确认它是不是持续带来价值。';
+      }
+
+      function linesFromReason(reason) {
+        const text = (reason || '').trim();
+        if (!text) return ['冷静一下，看看现在是否真的需要它。'];
+        return text.split(/\n|;|；|•/).map(line => line.trim()).filter(Boolean);
+      }
+
+      function saveTotalFromItems() {
+        return state.data.items
+          .filter(item => item.status === 'saved')
+          .reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+      }
+
+      function updateTotals() {
+        state.data.totalSaved = saveTotalFromItems();
+      }
+
+      function animateNumber(el, target) {
+        const start = Number(el.dataset.value || 0);
+        const end = Math.round(target);
+        const startTime = performance.now();
+        const duration = 650;
+
+        function frame(now) {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(start + (end - start) * eased);
+          el.dataset.value = current;
+          el.textContent = formatCurrency(current);
+          if (progress < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function renderDashboard() {
+        updateTotals();
+        persist();
+
+        const cooling = getCoolingItems();
+        const attention = getAttentionItems();
+        const archived = getArchivedItems();
+
+        animateNumber(els.savedNumber, state.data.totalSaved);
+        els.heroSubtitle.textContent = state.data.totalSaved > 0 ? '已守护钱包' : '每一次不冲动，都是在给未来加预算';
+        els.coolingCount.textContent = String(cooling.length);
+
+        const ringTarget = Math.min(cooling.length / 6, 1);
+        els.ringProgress.setAttribute('stroke-dasharray', String(CIRC));
+        els.ringProgress.setAttribute('stroke-dashoffset', String(CIRC * (1 - ringTarget)));
+
+        els.attentionList.innerHTML = '';
+        if (!attention.length) {
+          els.attentionList.innerHTML = '<div class="empty">现在没有急着处理的商品，钱包很安静。</div>';
+        } else {
+          attention.forEach(item => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'item-card attention';
+            button.innerHTML = `
+              <div class="item-icon">${item.expiresAt <= Date.now() ? '⏰' : '❄️'}</div>
+              <div class="item-main">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                <div class="item-meta">
+                  <span>${item.platform}</span>
+                  <span>${relativeExpire(item)}</span>
+                </div>
+              </div>
+              <div class="item-price">${formatCurrency(item.price)}</div>
+            `;
+            button.addEventListener('click', () => openDecision(item.id));
+            els.attentionList.appendChild(button);
+          });
+        }
+
+        els.archiveSection.hidden = !state.archiveOpen;
+        els.archiveList.innerHTML = '';
+        if (state.archiveOpen) {
+          if (!archived.length) {
+            els.archiveList.innerHTML = '<div class="empty">还没有归档记录。</div>';
+          } else {
+            archived.forEach(item => {
+              const wrapper = document.createElement('div');
+              wrapper.className = 'item-card';
+              wrapper.innerHTML = `
+                <div class="item-icon">${item.status === 'saved' ? '✅' : '🛍️'}</div>
+                <div class="item-main">
+                  <div class="item-name">${escapeHtml(item.name)}</div>
+                  <div class="item-meta">
+                    <span>${item.status === 'saved' ? '已省下' : '已购买'}</span>
+                    <span>${item.platform}</span>
+                  </div>
+                </div>
+                <button type="button" class="chip-btn" data-readd="${item.id}">再加一次</button>
+              `;
+              els.archiveList.appendChild(wrapper);
+            });
+          }
+        }
+      }
+
+      function renderQuickAddChips() {
+        const recent = [...state.data.items]
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          .slice(0, 4);
+        els.quickAddRow.innerHTML = '';
+        recent.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          btn.textContent = '再来一个 ' + item.name;
+          btn.addEventListener('click', () => {
+            state.addDraft.input = item.name;
+            state.addDraft.price = item.price || 99;
+            state.addDraft.platform = item.platform || '心愿清单';
+            state.addDraft.cooldownDays = item.cooldownDays || suggestCooldown(item.price);
+            state.addDraft.reason = item.reason || '';
+            renderAddView();
+          });
+          els.quickAddRow.appendChild(btn);
+        });
+      }
+
+      function renderAddView() {
+        const draft = state.addDraft;
+        draft.platform = detectPlatform(draft.input);
+        draft.cooldownDays = suggestCooldown(draft.price);
+
+        els.itemInput.value = draft.input;
+        els.platformHint.textContent = draft.platform;
+        els.cooldownHint.textContent = draft.cooldownDays + '天';
+        els.priceInput.value = draft.price || '';
+        els.pricePreview.textContent = formatCurrency(draft.price || 0);
+        els.expirePreview.textContent = draft.cooldownDays + '天后';
+        els.platformPreview.textContent = draft.platform;
+        els.reasonInput.value = draft.reason || '';
+        els.confirmAddBtn.disabled = !draft.input.trim();
+        renderQuickAddChips();
+      }
+
+      function renderDecisionView() {
+        const item = state.data.items.find(entry => entry.id === state.currentDecisionId);
+        if (!item) {
+          showView('dashboard');
+          return;
+        }
+        els.decisionName.textContent = item.name;
+        els.decisionPrice.textContent = formatCurrency(item.price);
+        els.saveAmount.textContent = formatCurrency(item.price);
+        els.buyAmount.textContent = '支出 ' + formatCurrency(item.price);
+        els.reasonList.innerHTML = '';
+        linesFromReason(item.reason).forEach(line => {
+          const li = document.createElement('li');
+          li.textContent = line;
+          els.reasonList.appendChild(li);
+        });
+      }
+
+      function showView(name) {
+        state.view = name;
+        els.views.forEach(view => view.classList.toggle('active', view.dataset.view === name));
+        if (name === 'dashboard') renderDashboard();
+        if (name === 'add') renderAddView();
+        if (name === 'decision') renderDecisionView();
+      }
+
+      function showToast(text) {
+        els.toastText.textContent = text;
+        els.toast.classList.add('show');
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, 2200);
+      }
+
+      function addItem() {
+        const draft = state.addDraft;
+        const now = Date.now();
+        const name = sanitizeName(draft.input) || '想买的东西';
+        const price = Math.max(0, Number(draft.price) || 0);
+        const cooldownDays = suggestCooldown(price);
+        const item = {
+          id: 'item-' + now,
+          name,
+          price,
+          platform: detectPlatform(draft.input),
+          cooldownDays,
+          createdAt: now,
+          expiresAt: now + cooldownDays * DAY,
+          status: 'cooling',
+          reason: (draft.reason || '').trim()
+        };
+        state.data.items.unshift(item);
+        persist();
+        state.addDraft = { input: '', price: 99, platform: '淘宝', cooldownDays: 3, reason: '' };
+        showToast('已添加到冷静箱');
+        openDecision(item.id, true);
+      }
+
+      function openDecision(id, fromAdd) {
+        state.currentDecisionId = id;
+        showView('decision');
+        if (fromAdd) {
+          showToast('先放一放，未来的你会更清醒');
+        }
+      }
+
+      function decide(status) {
+        const item = state.data.items.find(entry => entry.id === state.currentDecisionId);
+        if (!item) return;
+        item.status = status;
+        item.decisionAt = Date.now();
+        if (status === 'saved') updateTotals();
+        persist();
+        const text = status === 'saved' ? '这次忍住了，预算回来了' : '已记录购买，记得看一周后的感受';
+        showView('dashboard');
+        showToast(text);
+      }
+
+      function snoozeDecision() {
+        const item = state.data.items.find(entry => entry.id === state.currentDecisionId);
+        if (!item) return;
+        item.expiresAt += 2 * DAY;
+        item.cooldownDays += 2;
+        persist();
+        showView('dashboard');
+        showToast('再给自己 2 天时间');
+      }
+
+      function handleArchiveClick(event) {
+        const button = event.target.closest('[data-readd]');
+        if (!button) return;
+        const item = state.data.items.find(entry => entry.id === button.dataset.readd);
+        if (!item) return;
+        state.addDraft.input = item.name;
+        state.addDraft.price = item.price || 99;
+        state.addDraft.platform = item.platform || '心愿清单';
+        state.addDraft.cooldownDays = item.cooldownDays || suggestCooldown(item.price);
+        state.addDraft.reason = item.reason || '';
+        showView('add');
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function bindEvents() {
+        els.goAddBtn.addEventListener('click', () => showView('add'));
+        els.backToDashboardBtn.addEventListener('click', () => showView('dashboard'));
+        els.decisionBackBtn.addEventListener('click', () => showView('dashboard'));
+        els.toggleArchiveBtn.addEventListener('click', () => {
+          state.archiveOpen = true;
+          renderDashboard();
+        });
+        els.collapseArchiveBtn.addEventListener('click', () => {
+          state.archiveOpen = false;
+          renderDashboard();
+        });
+        els.itemInput.addEventListener('input', (event) => {
+          state.addDraft.input = event.target.value;
+          renderAddView();
+        });
+        els.priceInput.addEventListener('input', (event) => {
+          state.addDraft.price = Math.max(0, Number(event.target.value) || 0);
+          renderAddView();
+        });
+        els.reasonInput.addEventListener('input', (event) => {
+          state.addDraft.reason = event.target.value;
+        });
+        els.advancedToggleBtn.addEventListener('click', () => {
+          els.advancedPanel.classList.toggle('open');
+          els.advancedToggleBtn.textContent = els.advancedPanel.classList.contains('open') ? '高级选项 ▲' : '高级选项 ▼';
+        });
+        els.confirmAddBtn.addEventListener('click', addItem);
+        els.saveDecisionBtn.addEventListener('click', () => decide('saved'));
+        els.buyDecisionBtn.addEventListener('click', () => decide('purchased'));
+        els.snoozeBtn.addEventListener('click', snoozeDecision);
+        els.archiveList.addEventListener('click', handleArchiveClick);
+      }
+
+      function init() {
+        state.data = loadData();
+        bindEvents();
+        renderDashboard();
+        renderAddView();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/item-create/index",
+    "pages/item-detail/index",
+    "pages/item-judgment/index",
+    "pages/achievements/index",
+    "pages/settings/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#fafaf9",
+    "navigationBarTitleText": "省钱任意门",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#fafaf9"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#07c160",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "冷静仓"
+      },
+      {
+        "pagePath": "pages/achievements/index",
+        "text": "成就"
+      },
+      {
+        "pagePath": "pages/settings/index",
+        "text": "设置"
+      }
+    ]
+  },
+  "cloud": true,
+  "sitemapLocation": "sitemap.json"
+}

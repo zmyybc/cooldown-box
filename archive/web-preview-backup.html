@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>省钱任意门 · 冷静仓 - 沉浸式预览版</title>
+  <style>
+    :root {
+      --primary: #00d4aa;
+      --primary-dark: #00b894;
+      --primary-light: #e6fcf8;
+      --accent: #ff6b6b;
+      --warm: #ffd369;
+      --gold: #ffc107;
+      --bg: #fafaf9;
+      --card: #ffffff;
+      --text: #1c1917;
+      --text-secondary: #57534e;
+      --shadow: 0 16px 40px rgba(28, 25, 23, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-10px) rotate(2deg); }
+      50% { transform: translateY(-5px) rotate(0deg); }
+      75% { transform: translateY(-15px) rotate(-2deg); }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px) rotate(-5deg); }
+      20%, 40%, 60%, 80% { transform: translateX(5px) rotate(5deg); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 212, 170, 0.4); }
+      50% { box-shadow: 0 0 20px 10px rgba(0, 212, 170, 0.2); }
+    }
+    
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.1); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.1); }
+      70% { transform: scale(1); }
+    }
+    
+    @keyframes coin-fall {
+      0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    
+    @keyframes seal-lock {
+      0% { transform: scale(0) rotate(-180deg); }
+      50% { transform: scale(1.2) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    
+    @keyframes struggle {
+      0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
+      15% { transform: translateX(-8px) rotate(-8deg) scale(1.05); }
+      30% { transform: translateX(8px) rotate(8deg) scale(0.95); }
+      45% { transform: translateX(-6px) rotate(-6deg) scale(1.02); }
+      60% { transform: translateX(6px) rotate(6deg) scale(0.98); }
+      75% { transform: translateX(-3px) rotate(-3deg) scale(1.01); }
+      90% { transform: translateX(3px) rotate(3deg) scale(0.99); }
+    }
+    
+    @keyframes particle-burst {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+    
+    @keyframes number-roll {
+      0% { transform: translateY(100%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    
+    @keyframes badge-pop {
+      0% { transform: scale(0) rotate(-360deg); }
+      60% { transform: scale(1.3) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    
+    @keyframes firework {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(3); opacity: 0; }
+    }
+    
+    @keyframes text-glow {
+      0%, 100% { text-shadow: 0 0 5px var(--gold), 0 0 10px var(--gold); }
+      50% { text-shadow: 0 0 20px var(--gold), 0 0 30px var(--gold), 0 0 40px var(--gold); }
+    }
+    
+    @keyframes float-quote {
+      0%, 100% { transform: translateY(0) opacity(0.8); }
+      50% { transform: translateY(-5px) opacity(1); }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    
+    .phone {
+      width: 100%;
+      max-width: 390px;
+      height: 844px;
+      background: var(--bg);
+      border-radius: 40px;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .screen {
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px;
+      scroll-behavior: smooth;
+    }
+    
+    /* 视图切换动画 */
+    .view {
+      animation: fadeIn 0.4s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .header {
+      text-align: center;
+      padding: 30px 0 20px;
+      position: relative;
+    }
+    
+    .logo { 
+      font-size: 56px; 
+      margin-bottom: 10px; 
+      animation: float 3s ease-in-out infinite;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+    }
+    
+    .title { 
+      font-size: 28px; 
+      font-weight: 800; 
+      color: var(--text);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .subtitle { 
+      font-size: 14px; 
+      color: var(--text-secondary); 
+      margin-top: 8px;
+      font-weight: 500;
+    }
+    
+    /* 随机语录 */
+    .quote-banner {
+      background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin: 16px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--primary-dark);
+      border: 2px dashed var(--primary);
+      animation: float-quote 3s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .quote-banner::before {
+      content: '"';
+      position: absolute;
+      top: -10px;
+      left: 8px;
+      font-size: 40px;
+      color: var(--primary);
+      opacity: 0.2;
+      font-family: Georgia, serif;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    
+    .stat-card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0, 212, 170, 0.15);
+    }
+    
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--warm) 100%);
+    }
+    
+    .stat-value { 
+      font-size: 32px; 
+      font-weight: 800; 
+      color: var(--primary);
+      text-shadow: 0 2px 4px rgba(0, 212, 170, 0.2);
+    }
+    
+    .stat-value.rolling {
+      animation: number-roll 0.6s ease-out;
+    }
+    
+    .stat-label { 
+      font-size: 13px; 
+      color: var(--text-secondary); 
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    
+    /* 成就徽章 */
+    .achievements-preview {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0;
+      margin: 10px 0;
+    }
+    
+    .badge {
+      min-width: 70px;
+      height: 70px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fff 0%, var(--primary-light) 100%);
+      border: 2px solid var(--primary);
+      font-size: 24px;
+      position: relative;
+      transition: transform 0.3s;
+    }
+    
+    .badge.new {
+      animation: badge-pop 0.6s ease;
+    }
+    
+    .badge:hover {
+      transform: scale(1.1) rotate(5deg);
+    }
+    
+    .badge.locked {
+      filter: grayscale(1);
+      opacity: 0.5;
+      border-style: dashed;
+    }
+    
+    .badge-name {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    /* 挣扎的物品 */
+    .item-list { display: flex; flex-direction: column; gap: 12px; }
+    
+    .item-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+    }
+    
+    .item-card.struggling {
+      animation: struggle 0.8s ease-in-out;
+      border-color: var(--accent);
+      background: linear-gradient(135deg, #fff 0%, #fff5f5 100%);
+    }
+    
+    .item-card.struggling .item-icon {
+      animation: shake 0.5s ease-in-out;
+    }
+    
+    .item-card.cooling {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .item-card:hover {
+      transform: translateX(5px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    
+    .item-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      position: relative;
+      transition: transform 0.3s;
+    }
+    
+    .item-icon::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--warm) 100%);
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .item-card:hover .item-icon::after {
+      opacity: 0.3;
+    }
+    
+    .item-info { flex: 1; }
+    .item-name { font-weight: 700; font-size: 16px; }
+    .item-price { 
+      color: var(--accent); 
+      font-weight: 800; 
+      font-size: 18px;
+      text-shadow: 0 2px 4px rgba(255, 107, 107, 0.2);
+    }
+    
+    .item-meta { 
+      font-size: 12px; 
+      color: var(--text-secondary); 
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .countdown-ring {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) var(--progress), #e5e5e5 var(--progress));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      position: relative;
+      animation: heartbeat 2s ease-in-out infinite;
+    }
+    
+    .countdown-ring::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: white;
+    }
+    
+    .countdown-text {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .item-status {
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .status-cooling { 
+      background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%); 
+      color: var(--primary-dark);
+      border: 2px solid var(--primary);
+    }
+    
+    .status-pending { 
+      background: linear-gradient(135deg, #fff3cd 0%, #fff 100%); 
+      color: #856404;
+      border: 2px solid #ffc107;
+      animation: pulse-glow 1.5s ease-in-out infinite;
+    }
+    
+    .status-saved {
+      background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%);
+      color: var(--primary-dark);
+      border: 2px solid var(--primary);
+    }
+
+    .fab {
+      position: absolute;
+      bottom: 30px;
+      right: 30px;
+      width: 64px;
+      height: 64px;
+      border-radius: 32px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      border: none;
+      font-size: 32px;
+      box-shadow: 0 8px 24px rgba(0, 212, 170, 0.4);
+      cursor: pointer;
+      transition: all 0.3s;
+      z-index: 10;
+    }
+    
+    .fab:hover { 
+      transform: scale(1.1) rotate(90deg); 
+      box-shadow: 0 12px 32px rgba(0, 212, 170, 0.5);
+    }
+    
+    .fab:active {
+      transform: scale(0.95);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .modal-overlay.active { 
+      display: flex; 
+      opacity: 1;
+    }
+    
+    .modal {
+      background: white;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 32px 32px 0 0;
+      padding: 28px;
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .modal-title { 
+      font-size: 24px; 
+      font-weight: 800; 
+      margin-bottom: 24px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--text) 0%, var(--text-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .seal-animation {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      color: white;
+      animation: seal-lock 0.6s ease;
+      box-shadow: 0 8px 24px rgba(0, 212, 170, 0.4);
+    }
+
+    .input-group { margin-bottom: 20px; }
+    .input-label { 
+      font-size: 14px; 
+      color: var(--text-secondary); 
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #e5e5e5;
+      border-radius: 14px;
+      font-size: 16px;
+      transition: all 0.3s;
+      background: #fafafa;
+    }
+    .input:focus { 
+      outline: none; 
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(0, 212, 170, 0.1);
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn:active::after {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .btn-primary { 
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); 
+      color: white;
+      box-shadow: 0 4px 16px rgba(0, 212, 170, 0.3);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 212, 170, 0.4);
+    }
+    
+    .btn-secondary { 
+      background: #f5f5f5; 
+      color: var(--text);
+      margin-top: 10px;
+    }
+    
+    .btn-secondary:hover {
+      background: #e8e8e8;
+    }
+
+    .questions { margin: 24px 0; }
+    .question-card {
+      background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 2px solid transparent;
+      transition: all 0.3s;
+    }
+    
+    .question-card:hover {
+      border-color: var(--primary-light);
+      transform: translateX(4px);
+    }
+    
+    .question-text { 
+      font-size: 15px; 
+      font-weight: 700; 
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    
+    .question-options { display: flex; gap: 10px; }
+    .option {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      border-radius: 12px;
+      background: white;
+      border: 2px solid #e5e5e5;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .option:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    
+    .option.selected { 
+      border-color: var(--primary); 
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0, 212, 170, 0.3);
+    }
+
+    /* 粒子效果 */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 24px;
+    }
+    
+    /* 金币雨 */
+    .coin-rain {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 9998;
+      overflow: hidden;
+    }
+    
+    .coin {
+      position: absolute;
+      font-size: 28px;
+      animation: coin-fall 2s ease-in forwards;
+    }
+    
+    /* 烟花效果 */
+    .firework {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9997;
+    }
+    
+    .firework-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      animation: particle-burst 1s ease-out forwards;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: linear-gradient(135deg, #333 0%, #222 100%);
+      color: white;
+      padding: 16px 28px;
+      border-radius: 28px;
+      font-size: 15px;
+      font-weight: 600;
+      z-index: 200;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    
+    .notification.show { transform: translateX(-50%) translateY(0); }
+    
+    .notification.success {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    }
+    
+    .notification.celebration {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--warm) 100%);
+      color: #333;
+      animation: text-glow 1.5s ease-in-out infinite;
+    }
+    
+    /* 成就弹窗 */
+    .achievement-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: white;
+      padding: 40px;
+      border-radius: 28px;
+      text-align: center;
+      z-index: 300;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .achievement-popup.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    
+    .achievement-icon {
+      font-size: 80px;
+      margin-bottom: 16px;
+      animation: badge-pop 0.6s ease;
+    }
+    
+    .achievement-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    
+    .achievement-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+    
+    /* 对比展示 */
+    /* 平台标签 */
+    .platform-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      animation: badge-pop 0.4s ease;
+    }
+    .platform-taobao { background: linear-gradient(135deg, #ff5000 0%, #ff8f00 100%); color: white; }
+    .platform-jd { background: linear-gradient(135deg, #e4393c 0%, #ff6b6b 100%); color: white; }
+    .platform-pdd { background: linear-gradient(135deg, #e02e24 0%, #ff4757 100%); color: white; }
+    .platform-xhs { background: linear-gradient(135deg, #ff2442 0%, #ff6b9d 100%); color: white; }
+    .platform-douyin { background: linear-gradient(135deg, #000 0%, #333 100%); color: white; }
+    .platform-default { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; }
+
+    .comparison {
+      background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+      border: 2px solid var(--primary);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .comparison::before {
+      content: '💡';
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      font-size: 30px;
+      opacity: 0.2;
+    }
+    
+    .comparison-text {
+      font-size: 15px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    
+    .comparison-highlight {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+    
+    /* 底部导航 */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 80px;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #eee;
+      padding-bottom: 20px;
+    }
+    
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 12px;
+      transition: all 0.3s;
+    }
+    
+    .tab-item:hover {
+      background: var(--primary-light);
+    }
+    
+    .tab-item.active {
+      color: var(--primary);
+    }
+    
+    .tab-icon {
+      font-size: 24px;
+    }
+    
+    .tab-label {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* 连续天数 */
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+/* 拖拽操作模式样式 - 冷静仓笼子 */
+
+/* 放置区域 - 冷静仓笼子 */
+.drop-zone {
+  margin: 20px 0;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%);
+  border: 3px dashed var(--primary);
+  transition: all 0.3s ease;
+  position: relative;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drop-zone.ready {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+.drop-zone.drag-over {
+  border-color: var(--primary-dark);
+  background: linear-gradient(135deg, #e6fcf8 0%, #fff 100%);
+  transform: scale(1.02);
+  box-shadow: 0 0 30px rgba(0, 212, 170, 0.3);
+}
+
+/* 笼子容器 */
+.cage-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cage-body {
+  width: 140px;
+  height: 140px;
+  background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* 笼子栏杆 */
+.cage-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 8px;
+}
+
+.bar {
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, #999 0%, #666 100%);
+  border-radius: 2px;
+}
+
+/* 笼子门 */
+.cage-door {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 100%;
+  background: linear-gradient(135deg, #ddd 0%, #bbb 100%);
+  border-left: 3px solid #999;
+  transition: transform 0.4s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cage-door.open {
+  transform: translateX(100%);
+}
+
+.cage-door.locked .door-lock {
+  animation: lock-click 0.3s ease;
+}
+
+@keyframes lock-click {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.door-lock {
+  font-size: 24px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+/* 笼子标签 */
+.cage-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.cage-icon {
+  font-size: 28px;
+  animation: float 2s ease-in-out infinite;
+}
+
+/* 拖拽提示 */
+.drop-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.9);
+  padding: 6px 12px;
+  border-radius: 12px;
+  animation: fadeInOut 2s ease-in-out infinite;
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* 笼子抖动动画 */
+.cage-shake {
+  animation: cage-shake 0.5s ease-in-out;
+}
+
+@keyframes cage-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  10% { transform: translateX(-5px) rotate(-3deg); }
+  20% { transform: translateX(5px) rotate(3deg); }
+  30% { transform: translateX(-5px) rotate(-3deg); }
+  40% { transform: translateX(5px) rotate(3deg); }
+  50% { transform: translateX(-3px) rotate(-2deg); }
+  60% { transform: translateX(3px) rotate(2deg); }
+  70% { transform: translateX(-2px) rotate(-1deg); }
+  80% { transform: translateX(2px) rotate(1deg); }
+  90% { transform: translateX(-1px) rotate(-0.5deg); }
+}
+
+/* 可拖拽区域 */
+.draggable-area {
+  margin-top: 24px;
+  padding: 20px;
+  background: linear-gradient(135deg, #fff 0%, #fafafa 100%);
+  border-radius: 20px;
+  border: 2px solid #e5e5e5;
+}
+
+/* 诱惑商品列表 */
+.temptation-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* 诱惑商品卡片 */
+.temptation-card {
+  background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+  border-radius: 16px;
+  padding: 14px;
+  border: 2px solid #e5e5e5;
+  cursor: grab;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  user-select: none;
+}
+
+.temptation-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  border-color: var(--primary);
+}
+
+.temptation-card:active {
+  cursor: grabbing;
+}
+
+.temptation-card.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+  border-color: var(--accent);
+}
+
+.temptation-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.temptation-info {
+  flex: 1;
+}
+
+.temptation-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.temptation-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.temptation-tag {
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: #f0f0f0;
+  padding: 2px 8px;
+  border-radius: 10px;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.drag-handle {
+  font-size: 14px;
+  color: #ccc;
+  cursor: grab;
+  padding: 4px;
+}
+
+/* 拖拽克隆元素 */
+.drag-clone {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.9;
+  transform: rotate(5deg) scale(1.05);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+/* 封印覆盖层 */
+.seal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+  animation: fadeIn 0.3s ease;
+}
+
+.seal-circle {
+  width: 200px;
+  height: 200px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 20px 60px rgba(0, 212, 170, 0.4);
+  animation: seal-pop 0.5s ease;
+}
+
+@keyframes seal-pop {
+  0% { transform: scale(0) rotate(-180deg); }
+  50% { transform: scale(1.1) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.seal-icon {
+  font-size: 48px;
+}
+
+.seal-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+}
+
+.seal-item {
+  font-size: 14px;
+  color: rgba(255,255,255,0.9);
+  text-align: center;
+  padding: 0 20px;
+}
+
+.seal-price {
+  font-size: 24px;
+  font-weight: 800;
+  color: white;
+}
+
+/* 笼子顶部装饰 */
+.cage-top {
+  width: 100px;
+  height: 10px;
+  background: linear-gradient(90deg, #999 0%, #666 50%, #999 100%);
+  border-radius: 5px 5px 0 0;
+}
+
+/* 拖动时的笼子内部效果 */
+.cage-container.has-item .cage-body {
+  background: linear-gradient(135deg, var(--primary-light) 0%, #e6fcf8 100%);
+}
+
+/* 响应式调整 */
+@media (max-width: 380px) {
+  .temptation-list {
+    grid-template-columns: 1fr;
+  }
+
+  .cage-body {
+    width: 120px;
+    height: 120px;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen" id="app">
+      <!-- 冷静仓视图 -->
+      <div id="cooldownView" class="view">
+        <div class="header">
+          <div class="logo">🧊</div>
+          <div class="title">冷静仓</div>
+          <div class="subtitle">拦截冲动消费，守住钱包</div>
+          <div class="streak-badge" id="streakBadge" style="margin-top: 12px; display: none;">
+            🔥 <span id="streakDays">0</span> 天连续省钱
+          </div>
+        </div>
+
+        <div class="quote-banner" id="quoteBanner">
+          💪 每一次克制，都是给未来的自己一份礼物
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-value" id="savedAmount">¥0</div>
+            <div class="stat-label">已省下</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="itemCount">0</div>
+            <div class="stat-label">冷静中</div>
+          </div>
+        </div>
+        
+        <div class="comparison" id="comparisonBox" style="display: none;">
+          <div class="comparison-text">
+            相当于 <span class="comparison-highlight" id="comparisonValue">0</span> 顿火锅
+          </div>
+        </div>
+
+        <div class="section-title">📦 冷静中</div>
+        <div class="item-list" id="coolingList">
+          <!-- 动态生成 -->
+        </div>
+
+        <div class="section-title">⏰ 待判决</div>
+        <div class="item-list" id="pendingList">
+          <!-- 动态生成 -->
+        </div>
+
+        <div style="height: 100px;"></div>
+      </div>
+
+      <!-- 成就馆视图 -->
+      <div id="achievementView" class="view" style="display: none;">
+        <div class="header">
+          <div class="logo">🏆</div>
+          <div class="title">成就馆</div>
+          <div class="subtitle">你的省钱之路</div>
+        </div>
+
+        <div class="section-title">🎖️ 我的徽章</div>
+        <div class="achievements-preview" id="myBadges">
+          <!-- 动态生成 -->
+        </div>
+
+        <div class="section-title">🔒 待解锁</div>
+        <div class="achievements-preview" id="lockedBadges">
+          <!-- 动态生成 -->
+        </div>
+
+        <div class="stats" style="margin-top: 24px;">
+          <div class="stat-card">
+            <div class="stat-value" id="totalSaved">¥0</div>
+            <div class="stat-label">累计省钱</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="totalItems">0</div>
+            <div class="stat-label">成功拦截</div>
+          </div>
+        </div>
+
+        <div style="height: 100px;"></div>
+      </div>
+    </div>
+
+    <button class="fab" id="fabBtn" onclick="openModal()">+</button>
+
+    <!-- 底部导航 -->
+    <div class="tab-bar">
+      <div class="tab-item active" onclick="switchView('cooldown')" id="tabCooldown">
+        <span class="tab-icon">🧊</span>
+        <span class="tab-label">冷静仓</span>
+      </div>
+      <div class="tab-item" onclick="switchView('achievement')" id="tabAchievement">
+        <span class="tab-icon">🏆</span>
+        <span class="tab-label">成就馆</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加商品弹窗 -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="seal-animation" id="sealAnim" style="display: none;">🔒</div>
+      <div id="modalContent">
+        <div class="modal-title">🛒 存入冷静仓</div>
+        <!-- 剪贴板检测区域 -->
+        <div class="input-group" id="clipboardArea">
+          <div class="input-label">🔗 商品链接 <span style="font-weight: normal; color: #999;">(选填，支持自动识别)</span></div>
+          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <input type="text" class="input" id="productUrl" placeholder="粘贴淘宝/京东/拼多多链接" style="flex: 1;">
+            <button class="btn" style="width: auto; padding: 12px 16px;" onclick="detectFromClipboard()">📋 检测</button>
+          </div>
+          <div id="platformTag" style="display: none;" class="platform-tag"></div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">商品名称</div>
+          <input type="text" class="input" id="itemName" placeholder="例如：AirPods Pro 2">
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">价格 (¥)</div>
+          <input type="number" class="input" id="itemPrice" placeholder="1899">
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">冷静期</div>
+          <select class="input" id="cooldownDays">
+            <option value="3">3天</option>
+            <option value="5">5天</option>
+            <option value="7">7天</option>
+          </select>
+        </div>
+
+        <div class="questions">
+          <div class="question-card">
+            <div class="question-text">1. 我真的需要它吗？</div>
+            <div class="question-options">
+              <div class="option" onclick="selectOption(this, 0)">不需要</div>
+              <div class="option" onclick="selectOption(this, 1)">可能需要</div>
+              <div class="option" onclick="selectOption(this, 2)">非常需要</div>
+            </div>
+          </div>
+          <div class="question-card">
+            <div class="question-text">2. 我能轻松承担吗？</div>
+            <div class="question-options">
+              <div class="option" onclick="selectOption(this, 0)">有点吃力</div>
+              <div class="option" onclick="selectOption(this, 1)">还可以</div>
+              <div class="option" onclick="selectOption(this, 2)">轻松</div>
+            </div>
+          </div>
+          <div class="question-card">
+            <div class="question-text">3. 买了会后悔吗？</div>
+            <div class="question-options">
+              <div class="option" onclick="selectOption(this, 0)">可能会</div>
+              <div class="option" onclick="selectOption(this, 1)">不确定</div>
+              <div class="option" onclick="selectOption(this, 2)">不会</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addItem()">🔒 封印起来</button>
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 判决弹窗 -->
+  <div class="modal-overlay" id="judgeModal">
+    <div class="modal">
+      <div class="modal-title">⚖️ 最终判决</div>
+      <div id="judgeItemName" style="text-align:center; margin-bottom:24px; font-size:18px; font-weight: 700;"></div>
+      <div id="judgeItemPrice" style="text-align:center; margin-bottom:24px; font-size:24px; color: var(--accent); font-weight: 800;"></div>
+      <button class="btn btn-primary" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);" onclick="judge('save')">
+        💰 想通了，不买了
+      </button>
+      <button class="btn btn-primary" style="background: linear-gradient(135deg, var(--accent) 0%, #ff4757 100%); margin-top:12px;" onclick="judge('buy')">
+        🛍️ 还是要买
+      </button>
+      <button class="btn btn-secondary" onclick="closeJudgeModal()">再等等</button>
+    </div>
+  </div>
+
+  <!-- 成就弹窗 -->
+  <div class="achievement-popup" id="achievementPopup">
+    <div class="achievement-icon" id="achievementIcon">🏆</div>
+    <div class="achievement-title" id="achievementTitle">成就解锁</div>
+    <div class="achievement-desc" id="achievementDesc">描述</div>
+    <button class="btn btn-primary" style="margin-top: 20px;" onclick="closeAchievementPopup()">太棒了！</button>
+  </div>
+
+  <div class="notification" id="notification"></div>
+  <div class="coin-rain" id="coinRain"></div>
+
+  <script>
+// 拖拽操作模式 - 把商品拖进冷静仓笼子
+
+// 拖拽状态
+let draggedItem = null;
+let isDragging = false;
+
+// 初始化拖拽功能
+function initDragAndDrop() {
+  // 创建拖拽区域的HTML结构
+  createDropZone();
+
+  // 创建可拖拽的商品列表
+  createDraggableItems();
+
+  // 绑定拖拽事件
+  bindDragEvents();
+}
+
+// 创建放置区域（笼子）
+function createDropZone() {
+  const screen = document.querySelector('.screen');
+
+  const dropZone = document.createElement('div');
+  dropZone.id = 'dropZone';
+  dropZone.className = 'drop-zone';
+  dropZone.innerHTML = `
+    <div class="cage-container">
+      <div class="cage-top"></div>
+      <div class="cage-body">
+        <div class="cage-bars">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+        <div class="cage-door" id="cageDoor">
+          <div class="door-bars"></div>
+          <div class="door-lock">🔒</div>
+        </div>
+      </div>
+      <div class="cage-label">
+        <span class="cage-icon">🧊</span>
+        <span>冷静仓</span>
+      </div>
+      <div class="drop-hint">把商品拖进笼子</div>
+    </div>
+  `;
+
+  // 插入到视图切换区域
+  const cooldownView = document.getElementById('cooldownView');
+  cooldownView.insertBefore(dropZone, cooldownView.children[1]);
+}
+
+// 创建可拖拽的商品候选区
+function createDraggableItems() {
+  const screen = document.querySelector('.screen');
+
+  const draggableArea = document.createElement('div');
+  draggableArea.id = 'draggableArea';
+  draggableArea.className = 'draggable-area';
+  draggableArea.innerHTML = `
+    <div class="section-title">
+      <span>🛍️</span>
+      <span> temptations（拖拽进冷静仓）</span>
+    </div>
+    <div class="temptation-list" id="temptationList">
+      <!-- 动态生成诱惑商品 -->
+    </div>
+    <button class="btn btn-secondary" onclick="generateTemptations()" style="margin-top: 12px;">
+      🔄 刷新商品
+    </button>
+  `;
+
+  const cooldownView = document.getElementById('cooldownView');
+  cooldownView.appendChild(draggableArea);
+
+  // 生成初始商品
+  generateTemptations();
+}
+
+// 生成诱惑商品
+function generateTemptations() {
+  const temptations = [
+    { name: 'AirPods Pro 2', price: 1899, icon: '🎧', tag: '耳机' },
+    { name: 'Nike Air Max', price: 899, icon: '👟', tag: '鞋子' },
+    { name: 'SK-II 神仙水', price: 1540, icon: '💄', tag: '护肤' },
+    { name: 'iPad Air 5', price: 4399, icon: '📱', tag: '平板' },
+    { name: 'Switch OLED', price: 2599, icon: '🎮', tag: '游戏' },
+    { name: '戴森吹风机', price: 2990, icon: '💨', tag: '家电' },
+    { name: 'Lego 霍格沃茨', price: 3299, icon: '🧱', tag: '玩具' },
+    { name: 'Coach 托特包', price: 2200, icon: '👜', tag: '包包' },
+    { name: 'Kindle Oasis', price: 2399, icon: '📚', tag: '阅读' },
+    { name: '雅萌美容仪', price: 3999, icon: '✨', tag: '美容' }
+  ];
+
+  // 随机选3-4个
+  const shuffled = temptations.sort(() => 0.5 - Math.random());
+  const selected = shuffled.slice(0, 4);
+
+  const list = document.getElementById('temptationList');
+  list.innerHTML = selected.map((item, index) => `
+    <div class="temptation-card" draggable="true" data-index="${index}" data-name="${item.name}" data-price="${item.price}" data-icon="${item.icon}">
+      <div class="temptation-icon">${item.icon}</div>
+      <div class="temptation-info">
+        <div class="temptation-name">${item.name}</div>
+        <div class="temptation-price">¥${item.price}</div>
+        <div class="temptation-tag">${item.tag}</div>
+      </div>
+      <div class="drag-handle">⋮⋮</div>
+    </div>
+  `).join('');
+
+  // 重新绑定拖拽事件
+  bindDragEvents();
+}
+
+// 绑定拖拽事件
+function bindDragEvents() {
+  const cards = document.querySelectorAll('.temptation-card');
+  const dropZone = document.getElementById('dropZone');
+  const cageDoor = document.getElementById('cageDoor');
+
+  cards.forEach(card => {
+    // 开始拖拽
+    card.addEventListener('dragstart', (e) => {
+      draggedItem = {
+        name: card.dataset.name,
+        price: parseFloat(card.dataset.price),
+        icon: card.dataset.icon
+      };
+      isDragging = true;
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+
+      // 笼子门打开动画
+      cageDoor.classList.add('open');
+      dropZone.classList.add('ready');
+
+      // 播放提示音（可选）
+      // playSound('drag');
+    });
+
+    // 拖拽结束
+    card.addEventListener('dragend', () => {
+      isDragging = false;
+      card.classList.remove('dragging');
+
+      // 笼子门关闭
+      setTimeout(() => {
+        cageDoor.classList.remove('open');
+        dropZone.classList.remove('ready');
+      }, 300);
+
+      draggedItem = null;
+    });
+  });
+
+  // 放置区域事件
+  if (dropZone) {
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      dropZone.classList.add('drag-over');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('drag-over');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+
+      if (draggedItem) {
+        handleDrop(draggedItem);
+      }
+    });
+  }
+}
+
+// 处理放置
+function handleDrop(item) {
+  // 关上门
+  const cageDoor = document.getElementById('cageDoor');
+  cageDoor.classList.remove('open');
+  cageDoor.classList.add('locked');
+
+  // 笼子抖动动画
+  const dropZone = document.getElementById('dropZone');
+  dropZone.classList.add('cage-shake');
+
+  // 显示封印动画
+  showSealAnimation(item);
+
+  // 延迟后添加到列表
+  setTimeout(() => {
+    addItemFromDrag(item);
+    dropZone.classList.remove('cage-shake');
+    cageDoor.classList.remove('locked');
+  }, 1000);
+}
+
+// 封印动画
+function showSealAnimation(item) {
+  const seal = document.createElement('div');
+  seal.className = 'seal-overlay';
+  seal.innerHTML = `
+    <div class="seal-circle">
+      <div class="seal-icon">🔒</div>
+      <div class="seal-text">封印成功</div>
+      <div class="seal-item">${item.icon} ${item.name}</div>
+      <div class="seal-price">¥${item.price}</div>
+    </div>
+  `;
+  document.body.appendChild(seal);
+
+  // 粒子效果
+  createParticles(window.innerWidth / 2, window.innerHeight / 2);
+
+  setTimeout(() => seal.remove(), 1500);
+}
+
+// 从拖拽添加商品
+function addItemFromDrag(item) {
+  const endDate = new Date();
+  endDate.setDate(endDate.getDate() + 3); // 默认3天
+
+  const newItem = {
+    id: Date.now().toString(),
+    name: item.name,
+    price: item.price,
+    icon: item.icon,
+    status: 'cooling',
+    endDate: endDate.toISOString(),
+    cooldownDays: 3,
+    answers: [1, 1, 1], // 默认回答
+    fromDrag: true
+  };
+
+  items.push(newItem);
+  save();
+  render();
+  updateStats();
+
+  showNotification(`🔒 ${item.name} 已被封印进冷静仓！`, 'success');
+
+  // 移除已拖拽的商品
+  const draggedCard = document.querySelector('.temptation-card.dragging');
+  if (draggedCard) {
+    draggedCard.style.transform = 'scale(0)';
+    setTimeout(() => draggedCard.remove(), 300);
+  }
+}
+
+// 触摸设备支持（移动端拖拽）
+function initTouchDrag() {
+  let touchItem = null;
+  let touchOffset = { x: 0, y: 0 };
+  let clone = null;
+
+  document.addEventListener('touchstart', (e) => {
+    const card = e.target.closest('.temptation-card');
+    if (!card) return;
+
+    touchItem = card;
+    const touch = e.touches[0];
+    const rect = card.getBoundingClientRect();
+    touchOffset = {
+      x: touch.clientX - rect.left,
+      y: touch.clientY - rect.top
+    };
+
+    // 创建拖拽克隆
+    clone = card.cloneNode(true);
+    clone.classList.add('drag-clone');
+    clone.style.width = rect.width + 'px';
+    clone.style.height = rect.height + 'px';
+    document.body.appendChild(clone);
+
+    updateClonePosition(touch.clientX, touch.clientY);
+
+    // 打开笼子门
+    const cageDoor = document.getElementById('cageDoor');
+    if (cageDoor) cageDoor.classList.add('open');
+  }, { passive: false });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!touchItem || !clone) return;
+    e.preventDefault();
+
+    const touch = e.touches[0];
+    updateClonePosition(touch.clientX, touch.clientY);
+
+    // 检查是否在笼子区域
+    const dropZone = document.getElementById('dropZone');
+    if (dropZone) {
+      const rect = dropZone.getBoundingClientRect();
+      if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+          touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        dropZone.classList.add('drag-over');
+      } else {
+        dropZone.classList.remove('drag-over');
+      }
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchend', (e) => {
+    if (!touchItem || !clone) return;
+
+    const touch = e.changedTouches[0];
+    const dropZone = document.getElementById('dropZone');
+
+    if (dropZone) {
+      const rect = dropZone.getBoundingClientRect();
+      if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+          touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        // 在笼子内释放
+        const item = {
+          name: touchItem.dataset.name,
+          price: parseFloat(touchItem.dataset.price),
+          icon: touchItem.dataset.icon
+        };
+        handleDrop(item);
+      }
+
+      dropZone.classList.remove('drag-over');
+      const cageDoor = document.getElementById('cageDoor');
+      if (cageDoor) cageDoor.classList.remove('open');
+    }
+
+    clone.remove();
+    clone = null;
+    touchItem = null;
+  });
+}
+
+function updateClonePosition(x, y) {
+  const clone = document.querySelector('.drag-clone');
+  if (clone) {
+    clone.style.left = (x - touchOffset.x) + 'px';
+    clone.style.top = (y - touchOffset.y) + 'px';
+  }
+}
+
+// 页面加载后初始化
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    initDragAndDrop();
+      initTouchDrag();
+    initTouchDrag();
+  }, 500);
+});
+    // 鼓励语录库
+    const QUOTES = [
+      "💪 每一次克制，都是给未来的自己一份礼物",
+      "🎯 冷静不是不买，而是买得更有价值",
+      "💰 省下的每一分钱，都是你的自由基金",
+      "🌟 理性消费，让钱包和心灵都富足",
+      "🎉 恭喜你！又战胜了一次冲动！",
+      "🏆 省钱小能手，今天也是棒棒哒",
+      "💎 真正的富足，是不被欲望控制",
+      "🌈 延迟满足，收获更大的快乐",
+      "⭐ 智慧消费，从今天开始",
+      "🎊 每一次省钱，都是对自己的奖励"
+    ];
+
+    // 成就徽章定义
+    const BADGES = [
+      { id: 'first_save', icon: '🥉', name: '省钱新手', desc: '首次成功省钱', condition: (s) => s.saved >= 1 },
+      { id: 'saving_pro', icon: '🥈', name: '理性消费者', desc: '累计省钱 ¥1000', condition: (s) => s.saved >= 1000 },
+      { id: 'saving_master', icon: '🥇', name: '省钱大师', desc: '累计省钱 ¥5000', condition: (s) => s.saved >= 5000 },
+      { id: 'saving_legend', icon: '💎', name: '省钱传奇', desc: '累计省钱 ¥10000', condition: (s) => s.saved >= 10000 },
+      { id: 'first_item', icon: '🎯', name: '初识冷静', desc: '首次存入冷静仓', condition: (s) => s.totalItems >= 1 },
+      { id: 'ten_items', icon: '📦', name: '冷静达人', desc: '累计存入10件商品', condition: (s) => s.totalItems >= 10 },
+      { id: 'week_streak', icon: '🔥', name: '省钱周冠军', desc: '连续7天省钱', condition: (s) => s.streak >= 7 },
+      { id: 'month_streak', icon: '👑', name: '省钱月冠军', desc: '连续30天省钱', condition: (s) => s.streak >= 30 }
+    ];
+
+    // 省钱类比
+    const COMPARISONS = [
+      { threshold: 100, unit: '杯奶茶', value: 15 },
+      { threshold: 500, unit: '顿火锅', value: 150 },
+      { threshold: 1000, unit: '次电影', value: 50 },
+      { threshold: 2000, unit: '晚酒店', value: 400 },
+      { threshold: 5000, unit: '次短途旅行', value: 2000 }
+    ];
+
+    // 数据存储
+    let items = JSON.parse(localStorage.getItem('cooldownItems') || '[]');
+    let stats = JSON.parse(localStorage.getItem('cooldownStats') || '{"saved": 0, "streak": 0, "lastSaveDate": null, "totalItems": 0, "unlockedBadges": []}');
+    let currentJudgeId = null;
+    let answers = [null, null, null];
+    let currentView = 'cooldown';
+
+    // 初始化
+// 剪贴板链接检测功能
+const PLATFORM_PATTERNS = [
+  { name: "淘宝", id: "taobao", regex: /(https?:\/\/[\w.-]*(?:taobao|tmall)\.[\w.-]+)/i, icon: "🍑" },
+  { name: "京东", id: "jd", regex: /(https?:\/\/[\w.-]*jd\.[\w.-]+)/i, icon: "🐕" },
+  { name: "拼多多", id: "pdd", regex: /(https?:\/\/[\w.-]*pinduoduo\.[\w.-]+)/i, icon: "🎁" },
+  { name: "小红书", id: "xhs", regex: /(https?:\/\/[\w.-]*xiaohongshu\.[\w.-]+)/i, icon: "📕" },
+  { name: "抖音", id: "douyin", regex: /(https?:\/\/[\w.-]*douyin\.[\w.-]+)/i, icon: "🎵" },
+  { name: "苏宁", id: "suning", regex: /(https?:\/\/[\w.-]*suning\.[\w.-]+)/i, icon: "🏪" }
+];
+
+// 从剪贴板/输入框检测链接
+async function detectFromClipboard() {
+  const urlInput = document.getElementById("productUrl");
+  let text = urlInput.value.trim();
+
+  if (!text) {
+    try {
+      text = await navigator.clipboard.readText();
+      urlInput.value = text;
+    } catch (err) {
+      showNotification("📋 请手动粘贴链接或授权剪贴板访问");
+      urlInput.focus();
+      return;
+    }
+  }
+
+  const result = parseProductLink(text);
+  if (result) {
+    showPlatformTag(result);
+    const price = extractPrice(text);
+    if (price) {
+      document.getElementById("itemPrice").value = price;
+    }
+    const name = extractProductName(text);
+    if (name) {
+      document.getElementById("itemName").value = name;
+    }
+    showNotification(`✅ 检测到${result.platform.name}链接，已自动填充`, "success");
+    createParticles(window.innerWidth / 2, window.innerHeight / 2);
+  } else {
+    showNotification("❌ 未识别到支持的电商平台链接");
+  }
+}
+
+function parseProductLink(text) {
+  for (const platform of PLATFORM_PATTERNS) {
+    const match = text.match(platform.regex);
+    if (match) {
+      return { platform, url: match[0], rawText: text };
+    }
+  }
+  return null;
+}
+
+function showPlatformTag(result) {
+  const tag = document.getElementById("platformTag");
+  tag.style.display = "inline-flex";
+  tag.className = `platform-tag platform-${result.platform.id}`;
+  tag.innerHTML = `${result.platform.icon} ${result.platform.name}链接已识别`;
+}
+
+function extractPrice(text) {
+  const patterns = [
+    /[¥￥]\s*(\d{1,6}(?:\.\d{1,2})?)/,
+    /(\d{1,6}(?:\.\d{1,2})?)\s*元/,
+    /价格[：:]\s*(\d{1,6}(?:\.\d{1,2})?)/i
+  ];
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match) {
+      const price = parseFloat(match[1]);
+      if (price > 0 && price < 1000000) return price;
+    }
+  }
+  return null;
+}
+
+function extractProductName(url) {
+  try {
+    const urlObj = new URL(url);
+    const params = new URLSearchParams(urlObj.search);
+    const name = params.get("title") || params.get("name") || params.get("itemTitle");
+    if (name) {
+      return decodeURIComponent(name).substring(0, 50);
+    }
+  } catch (e) {}
+  return null;
+}
+
+// 自动检测
+setTimeout(() => {
+  const urlInput = document.getElementById("productUrl");
+  if (urlInput) {
+    urlInput.addEventListener("input", function(e) {
+      const text = e.target.value;
+      if (text.length > 10) {
+        const result = parseProductLink(text);
+        if (result) {
+          showPlatformTag(result);
+          const price = extractPrice(text);
+          if (price && !document.getElementById("itemPrice").value) {
+            document.getElementById("itemPrice").value = price;
+          }
+        }
+      }
+    });
+  }
+}, 1000);
+    function init() {
+      render();
+      updateStats();
+      updateBadges();
+      updateQuote();
+      initDragAndDrop();
+      initTouchDrag();
+      setInterval(updateQuote, 30000);
+      setInterval(checkExpired, 10000);
+      setInterval(makeItemsStruggle, 5000);
+    }
+
+    // 随机更新语录
+    function updateQuote() {
+      const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      document.getElementById('quoteBanner').textContent = quote;
+    }
+
+    // 物品挣扎效果
+    function makeItemsStruggle() {
+      const coolingItems = document.querySelectorAll('.item-card.cooling');
+      if (coolingItems.length > 0) {
+        const randomItem = coolingItems[Math.floor(Math.random() * coolingItems.length)];
+        randomItem.classList.add('struggling');
+        setTimeout(() => randomItem.classList.remove('struggling'), 800);
+      }
+    }
+
+    // 视图切换
+    function switchView(view) {
+      currentView = view;
+      document.getElementById('cooldownView').style.display = view === 'cooldown' ? 'block' : 'none';
+      document.getElementById('achievementView').style.display = view === 'achievement' ? 'block' : 'none';
+      document.getElementById('tabCooldown').classList.toggle('active', view === 'cooldown');
+      document.getElementById('tabAchievement').classList.toggle('active', view === 'achievement');
+      document.getElementById('fabBtn').style.display = view === 'cooldown' ? 'block' : 'none';
+      
+      if (view === 'achievement') {
+        updateBadges();
+      }
+    }
+
+    // 渲染列表
+    function render() {
+      const coolingList = document.getElementById('coolingList');
+      const pendingList = document.getElementById('pendingList');
+
+      const cooling = items.filter(i => i.status === 'cooling');
+      const pending = items.filter(i => i.status === 'pending');
+
+      coolingList.innerHTML = cooling.map(item => {
+        const remaining = getRemainingDays(item);
+        const progress = ((item.cooldownDays - remaining) / item.cooldownDays * 100).toFixed(0);
+        return `
+          <div class="item-card cooling" data-id="${item.id}">
+            <div class="item-icon">${item.icon}</div>
+            <div class="item-info">
+              <div class="item-name">${item.name}</div>
+              <div class="item-price">¥${item.price}</div>
+              <div class="item-meta">
+                🔒 剩余 ${remaining} 天
+              </div>
+            </div>
+            <div class="countdown-ring" style="--progress: ${progress}%">
+              <span class="countdown-text">${remaining}d</span>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div style="text-align:center;color:#999;padding:30px;"><div style="font-size:48px;margin-bottom:10px;">📭</div><div>暂无冷静中商品</div><div style="font-size:13px;margin-top:8px;">点击下方 + 添加</div></div>';
+
+      pendingList.innerHTML = pending.map(item => `
+        <div class="item-card" onclick="openJudgeModal('${item.id}')" style="cursor:pointer;">
+          <div class="item-icon">${item.icon}</div>
+          <div class="item-info">
+            <div class="item-name">${item.name}</div>
+            <div class="item-price">¥${item.price}</div>
+            <div class="item-meta">⏰ 冷静期结束，点击判决</div>
+          </div>
+          <div class="item-status status-pending">待判决</div>
+        </div>
+      `).join('') || '<div style="text-align:center;color:#999;padding:20px;">暂无待判决商品</div>';
+    }
+
+    // 获取剩余天数
+    function getRemainingDays(item) {
+      const end = new Date(item.endDate);
+      const now = new Date();
+      const days = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+      return Math.max(0, days);
+    }
+
+    // 更新统计
+    function updateStats() {
+      const saved = items.filter(i => i.status === 'saved').reduce((sum, i) => sum + i.price, 0);
+      const cooling = items.filter(i => i.status === 'cooling').length;
+      
+      // 滚动数字动画
+      animateNumber('savedAmount', saved, '¥');
+      animateNumber('itemCount', cooling, '');
+      
+      // 更新对比
+      updateComparison(saved);
+      
+      // 更新连续天数
+      updateStreak(saved);
+      
+      // 保存统计
+      stats.saved = saved;
+      stats.totalItems = items.length;
+      localStorage.setItem('cooldownStats', JSON.stringify(stats));
+      
+      // 更新成就馆
+      document.getElementById('totalSaved').textContent = '¥' + saved.toLocaleString();
+      document.getElementById('totalItems').textContent = items.filter(i => i.status === 'saved').length;
+    }
+
+    // 数字滚动动画
+    function animateNumber(id, value, prefix) {
+      const el = document.getElementById(id);
+      el.classList.add('rolling');
+      el.textContent = prefix + value.toLocaleString();
+      setTimeout(() => el.classList.remove('rolling'), 600);
+    }
+
+    // 更新对比
+    function updateComparison(saved) {
+      const box = document.getElementById('comparisonBox');
+      if (saved >= 100) {
+        const comp = COMPARISONS.slice().reverse().find(c => saved >= c.threshold) || COMPARISONS[0];
+        const count = Math.floor(saved / comp.value);
+        document.getElementById('comparisonValue').textContent = count;
+        box.style.display = 'block';
+        box.querySelector('.comparison-text').innerHTML = 
+          `相当于 <span class="comparison-highlight">${count}</span> ${comp.unit}`;
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    // 更新连续天数
+    function updateStreak(saved) {
+      const today = new Date().toDateString();
+      const lastDate = stats.lastSaveDate ? new Date(stats.lastSaveDate).toDateString() : null;
+      
+      if (saved > stats.saved || lastDate === today) {
+        if (lastDate !== today) {
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          if (lastDate !== yesterday.toDateString()) {
+            stats.streak = 0;
+          }
+          stats.streak++;
+          stats.lastSaveDate = new Date().toISOString();
+        }
+      }
+      
+      if (stats.streak > 0) {
+        document.getElementById('streakBadge').style.display = 'inline-flex';
+        document.getElementById('streakDays').textContent = stats.streak;
+      }
+    }
+
+    // 更新徽章
+    function updateBadges() {
+      const myBadges = document.getElementById('myBadges');
+      const lockedBadges = document.getElementById('lockedBadges');
+      
+      const unlocked = [];
+      const locked = [];
+      
+      BADGES.forEach(badge => {
+        if (stats.unlockedBadges.includes(badge.id) || badge.condition(stats)) {
+          if (!stats.unlockedBadges.includes(badge.id)) {
+            stats.unlockedBadges.push(badge.id);
+            showAchievement(badge);
+          }
+          unlocked.push(badge);
+        } else {
+          locked.push(badge);
+        }
+      });
+      
+      myBadges.innerHTML = unlocked.map(b => `
+        <div class="badge" title="${b.desc}">
+          ${b.icon}
+          <div class="badge-name">${b.name}</div>
+        </div>
+      `).join('') || '<div style="color:#999;font-size:13px;">还没有徽章，继续省钱吧！</div>';
+      
+      lockedBadges.innerHTML = locked.map(b => `
+        <div class="badge locked" title="${b.desc}">
+          🔒
+          <div class="badge-name">${b.name}</div>
+        </div>
+      `).join('');
+    }
+
+    // 显示成就
+    function showAchievement(badge) {
+      document.getElementById('achievementIcon').textContent = badge.icon;
+      document.getElementById('achievementTitle').textContent = badge.name;
+      document.getElementById('achievementDesc').textContent = badge.desc;
+      document.getElementById('achievementPopup').classList.add('show');
+      createFirework(window.innerWidth / 2, window.innerHeight / 2);
+    }
+
+    function closeAchievementPopup() {
+      document.getElementById('achievementPopup').classList.remove('show');
+    }
+
+    // 打开/关闭弹窗
+    function openModal() {
+      document.getElementById('modal').classList.add('active');
+      document.getElementById('modalContent').style.display = 'block';
+      document.getElementById('sealAnim').style.display = 'none';
+      answers = [null, null, null];
+      document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+    }
+
+    // 选择答案
+    function selectOption(el, val) {
+      const card = el.closest('.question-card');
+      const index = Array.from(card.parentElement.children).indexOf(card);
+      answers[index] = val;
+      card.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    // 创建粒子效果
+    function createParticles(x, y) {
+      for (let i = 0; i < 12; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.textContent = ['✨', '⭐', '💫', '✦'][Math.floor(Math.random() * 4)];
+        particle.style.left = x + 'px';
+        particle.style.top = y + 'px';
+        particle.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
+        particle.style.setProperty('--ty', (Math.random() - 0.5) * 200 + 'px');
+        particle.style.animation = `particle-burst ${0.5 + Math.random() * 0.5}s ease-out forwards`;
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 1000);
+      }
+    }
+
+    // 创建金币雨
+    function createCoinRain() {
+      const container = document.getElementById('coinRain');
+      container.innerHTML = '';
+      
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+          const coin = document.createElement('div');
+          coin.className = 'coin';
+          coin.textContent = ['💰', '💵', '💎', '🪙'][Math.floor(Math.random() * 4)];
+          coin.style.left = Math.random() * 100 + '%';
+          coin.style.animationDelay = Math.random() * 0.5 + 's';
+          coin.style.animationDuration = (1.5 + Math.random()) + 's';
+          container.appendChild(coin);
+          setTimeout(() => coin.remove(), 2500);
+        }, i * 50);
+      }
+    }
+
+    // 创建烟花
+    function createFirework(x, y) {
+      const colors = ['#00d4aa', '#ff6b6b', '#ffd369', '#ff6b9d', '#c44569'];
+      
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'firework-particle';
+        particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.left = x + 'px';
+        particle.style.top = y + 'px';
+        const angle = (i / 20) * Math.PI * 2;
+        const distance = 100 + Math.random() * 50;
+        particle.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+        particle.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 1000);
+      }
+    }
+
+    // 添加商品
+    function addItem() {
+      const name = document.getElementById('itemName').value;
+      const price = parseFloat(document.getElementById('itemPrice').value);
+      const days = parseInt(document.getElementById('cooldownDays').value);
+
+      if (!name || !price) {
+        showNotification('请填写完整信息');
+        return;
+      }
+
+      if (answers.includes(null)) {
+        showNotification('请回答所有问题');
+        return;
+      }
+
+      // 显示封印动画
+      document.getElementById('modalContent').style.display = 'none';
+      document.getElementById('sealAnim').style.display = 'flex';
+      
+      setTimeout(() => {
+        const endDate = new Date();
+        endDate.setDate(endDate.getDate() + days);
+
+        const item = {
+          id: Date.now().toString(),
+          name,
+          price,
+          icon: ['🛒','📱','👟','👜','🎮','💄','📚','🎧','⌚','🎁'][Math.floor(Math.random()*10)],
+          status: 'cooling',
+          endDate: endDate.toISOString(),
+          cooldownDays: days,
+          answers
+        };
+
+        items.push(item);
+        save();
+        
+        createParticles(window.innerWidth / 2, window.innerHeight / 2);
+        
+        closeModal();
+        render();
+        updateStats();
+        showNotification('🔒 封印成功！商品已进入冷静仓', 'success');
+      }, 800);
+    }
+
+    // 判决
+    function openJudgeModal(id) {
+      currentJudgeId = id;
+      const item = items.find(i => i.id === id);
+      document.getElementById('judgeItemName').textContent = item.name;
+      document.getElementById('judgeItemPrice').textContent = '¥' + item.price;
+      document.getElementById('judgeModal').classList.add('active');
+    }
+
+    function closeJudgeModal() {
+      document.getElementById('judgeModal').classList.remove('active');
+      currentJudgeId = null;
+    }
+
+    function judge(decision) {
+      const item = items.find(i => i.id === currentJudgeId);
+      if (!item) return;
+
+      item.status = decision;
+      save();
+      
+      if (decision === 'save') {
+        createCoinRain();
+        createFirework(window.innerWidth / 2, window.innerHeight / 3);
+        showNotification(`🎉 恭喜你省下 ¥${item.price}！`, 'celebration');
+        updateStats();
+        updateBadges();
+      } else {
+        showNotification('🛍️ 已记录为支出');
+      }
+      
+      render();
+      closeJudgeModal();
+    }
+
+    // 保存
+    function save() {
+      localStorage.setItem('cooldownItems', JSON.stringify(items));
+      localStorage.setItem('cooldownStats', JSON.stringify(stats));
+    }
+
+    // 检查过期
+    function checkExpired() {
+      let changed = false;
+      items.forEach(item => {
+        if (item.status === 'cooling' && getRemainingDays(item) === 0) {
+          item.status = 'pending';
+          changed = true;
+        }
+      });
+      if (changed) {
+        save();
+        render();
+      }
+    }
+
+    // 显示通知
+    function showNotification(msg, type = '') {
+      const n = document.getElementById('notification');
+      n.textContent = msg;
+      n.className = 'notification ' + type;
+      n.classList.add('show');
+      setTimeout(() => n.classList.remove('show'), 3000);
+    }
+
+    // 初始化
+    init();
+  </script>
+</body>
+</html>

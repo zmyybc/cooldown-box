@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>冷静助手 - 支付拦截演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 模拟购物App界面 */
+        .mock-app {
+            max-width: 414px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: #f5f5f5;
+            position: relative;
+        }
+
+        .mock-header {
+            background: #fff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .mock-header h1 {
+            font-size: 17px;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+        }
+
+        .back-btn {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 商品信息 */
+        .product-section {
+            background: #fff;
+            margin: 10px;
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .product-info {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .product-image {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .product-details h3 {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .product-specs {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .price-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .price-value {
+            font-size: 16px;
+            color: #ff5000;
+            font-weight: 600;
+        }
+
+        .price-value::before {
+            content: '¥';
+            font-size: 12px;
+        }
+
+        /* 支付按钮 */
+        .pay-section {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 414px;
+            background: #fff;
+            padding: 12px 16px 24px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .total-price {
+            flex: 1;
+        }
+
+        .total-label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .total-amount {
+            font-size: 24px;
+            color: #ff5000;
+            font-weight: 700;
+        }
+
+        .total-amount::before {
+            content: '¥';
+            font-size: 14px;
+        }
+
+        .pay-btn {
+            background: linear-gradient(135deg, #ff5000 0%, #ff8000 100%);
+            color: #fff;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255,80,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .pay-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 拦截弹窗 */
+        .interception-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .interception-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .interception-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 32px 24px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .interception-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 12px;
+        }
+
+        .interception-message {
+            font-size: 15px;
+            color: #636e72;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .product-highlight {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .cooldown-info {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+
+        .cooldown-label {
+            font-size: 12px;
+            color: #b2bec3;
+            margin-bottom: 4px;
+        }
+
+        .cooldown-value {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cooldown-desc {
+            font-size: 13px;
+            color: #636e72;
+            margin-top: 8px;
+        }
+
+        .interception-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: #fff;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,184,148,0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #b2bec3;
+            border: 1px solid #dfe6e9;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            color: #636e72;
+            border-color: #b2bec3;
+        }
+
+        /* 灵魂拷问 */
+        .soul-questions {
+            background: #fff5f5;
+            border-left: 4px solid #ff6b6b;
+            padding: 12px 16px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            text-align: left;
+        }
+
+        .soul-questions li {
+            font-size: 13px;
+            color: #c0392b;
+            margin: 6px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .soul-questions li::before {
+            content: '💭';
+            position: absolute;
+            left: -4px;
+        }
+
+        /* 成功存入提示 */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .success-overlay.active {
+            display: flex;
+        }
+
+        .success-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 40px 32px;
+            text-align: center;
+            max-width: 320px;
+            animation: scaleIn 0.4s ease;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .success-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #00b894;
+            margin-bottom: 12px;
+        }
+
+        .success-message {
+            font-size: 15px;
+            color: #636e72;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .saved-amount {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-done {
+            background: #2d3436;
+            color: #fff;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* 演示说明 */
+        .demo-tips {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            z-index: 100;
+            max-width: 90%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="mock-app">
+        <div class="demo-tips">
+            👆 点击"立即付款"体验支付拦截流程
+        </div>
+
+        <!-- 模拟购物App头部 -->
+        <div class="mock-header">
+            <div class="back-btn">←</div>
+            <h1>确认订单</h1>
+            <div style="width: 24px;"></div>
+        </div>
+
+        <!-- 商品信息 -->
+        <div class="product-section">
+            <div class="product-info">
+                <div class="product-image">👟</div>
+                <div class="product-details">
+                    <h3>Nike Air Jordan 1 Mid 白黑熊猫复古篮球鞋</h3>
+                    <div class="product-specs">尺码: 42 / 颜色: 黑白熊猫</div>
+                </div>
+            </div>
+
+            <div class="price-row">
+                <span class="price-label">商品总价</span>
+                <span class="price-value">1299.00</span>
+            </div>
+            <div class="price-row">
+                <span class="price-label">运费</span>
+                <span class="price-value" style="color: #00b894;">免运费</span>
+            </div>
+            <div class="price-row">
+                <span class="price-label">优惠</span>
+                <span class="price-value">-50.00</span>
+            </div>
+        </div>
+
+        <!-- 配送信息 -->
+        <div class="product-section">
+            <div class="price-row">
+                <span class="price-label">配送方式</span>
+                <span style="font-size: 14px; color: #333;">快递免邮</span>
+            </div>
+            <div class="price-row">
+                <span class="price-label">支付方式</span>
+                <span style="font-size: 14px; color: #333;">支付宝</span>
+            </div>
+        </div>
+
+        <!-- 底部占位 -->
+        <div style="height: 100px;"></div>
+
+        <!-- 支付按钮区 -->
+        <div class="pay-section">
+            <div class="total-price">
+                <div class="total-label">实付款</div>
+                <div class="total-amount">1249.00</div>
+            </div>
+            <button class="pay-btn" onclick="triggerInterception()">立即付款</button>
+        </div>
+    </div>
+
+    <!-- 拦截弹窗 -->
+    <div class="interception-overlay" id="interceptionModal">
+        <div class="interception-card">
+            <div class="alert-icon">⏰</div>
+            <h2 class="interception-title">等一等！</h2>
+            <p class="interception-message">
+                你正准备支付<br>
+                <span class="product-highlight">¥1,249.00</span> 购买这双鞋
+            </p>
+
+            <div class="soul-questions">
+                <li>我真的需要这双鞋吗？</li>
+                <li>7天后我还会想要它吗？</li>
+                <li>这笔钱有更重要的用途吗？</li>
+            </div>
+
+            <div class="cooldown-info">
+                <div class="cooldown-label">建议冷静期</div>
+                <div class="cooldown-value">7 天</div>
+                <div class="cooldown-desc">先存入冷静仓，7天后如果还想买，再决定</div>
+            </div>
+
+            <div class="interception-actions">
+                <button class="btn-primary" onclick="saveToCooldown()">
+                    <span>🛡️</span>
+                    存入冷静仓，7天后再决定
+                </button>
+                <button class="btn-secondary" onclick="continuePay()">
+                    坚持购买
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提示 -->
+    <div class="success-overlay" id="successModal">
+        <div class="success-card">
+            <div class="success-icon">🎉</div>
+            <h2 class="success-title">成功拦截！</h2>
+            <p class="success-message">
+                商品已存入冷静仓<br>
+                7天后如果还想买，我们会提醒你
+            </p>
+            <div class="saved-amount">¥1,249.00</div>
+            <p style="font-size: 13px; color: #b2bec3; margin-top: 8px;">潜在节省金额</p>
+            <button class="btn-done" onclick="closeAll()">完成</button>
+        </div>
+    </div>
+
+    <script>
+        function triggerInterception() {
+            document.getElementById('interceptionModal').classList.add('active');
+        }
+
+        function saveToCooldown() {
+            document.getElementById('interceptionModal').classList.remove('active');
+            document.getElementById('successModal').classList.add('active');
+        }
+
+        function continuePay() {
+            document.getElementById('interceptionModal').classList.remove('active');
+            // 模拟继续支付
+            setTimeout(() => {
+                alert('模拟：继续前往支付...');
+            }, 200);
+        }
+
+        function closeAll() {
+            document.getElementById('successModal').classList.remove('active');
+        }
+
+        // 点击遮罩关闭
+        document.getElementById('interceptionModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

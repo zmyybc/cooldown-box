@@ -1,0 +1,267 @@
+{
+  "itemCounter": 101,
+  "savingsCounter": 10,
+  "achievementCounter": 5,
+  "items": [
+    {
+      "id": "item_101",
+      "title": "咖啡机",
+      "sourceType": "jd",
+      "sourceUrl": "",
+      "price": 1299,
+      "currency": "CNY",
+      "desireLevel": 5,
+      "cooldownDays": 6,
+      "cooldownStartAt": "2026-04-08T12:46:48.725Z",
+      "cooldownEndAt": "2026-04-14T12:46:48.725Z",
+      "status": "COOLING",
+      "needReason": "想提高周末幸福感",
+      "questionAnswers": [
+        {
+          "questionKey": "need_now",
+          "questionText": "我真的需要它吗？",
+          "answerText": "不是必须马上买"
+        },
+        {
+          "questionKey": "afford",
+          "questionText": "我能轻松承担这个价格吗？",
+          "answerText": "会影响本月预算"
+        },
+        {
+          "questionKey": "regret",
+          "questionText": "如果买了会后悔吗？",
+          "answerText": "很可能是短期种草"
+        }
+      ],
+      "clipboardDetected": false,
+      "categoryInference": {
+        "code": "other",
+        "label": "其他",
+        "confidence": "low",
+        "inferredFrom": "fallback"
+      },
+      "cooldownRecommendation": {
+        "recommendedDays": null,
+        "accepted": null,
+        "score": 0,
+        "riskLevel": "unknown",
+        "riskLabel": "",
+        "text": "",
+        "reasons": [],
+        "manuallySelected": false,
+        "version": "",
+        "inputs": {
+          "price": 1299,
+          "desireLevel": 5,
+          "sourceType": "jd",
+          "clipboardDetected": false,
+          "entryMethod": "manual"
+        }
+      },
+      "creationContext": {
+        "entryMethod": "manual",
+        "autofillSource": "",
+        "clipboardDetected": false,
+        "timeBucket": "evening",
+        "dayType": "weekday",
+        "linkType": "none",
+        "sourceHost": ""
+      },
+      "subscribeTaskStatus": "COOLING",
+      "decision": null,
+      "createdAt": "2026-04-08T12:46:48.725Z",
+      "updatedAt": "2026-04-08T12:46:48.725Z",
+      "savedAmount": null,
+      "actualBuyPrice": null,
+      "decisionAt": null
+    },
+    {
+      "id": "item_1",
+      "title": "机械键盘",
+      "sourceType": "jd",
+      "sourceUrl": "",
+      "price": 699,
+      "currency": "CNY",
+      "desireLevel": 4,
+      "cooldownDays": 5,
+      "cooldownStartAt": "2026-04-02T12:46:26.859Z",
+      "cooldownEndAt": "2026-04-08T00:46:26.859Z",
+      "status": "NO_BUY_CONFIRMED",
+      "needReason": "想改善打字手感",
+      "questionAnswers": [
+        {
+          "questionKey": "need_now",
+          "questionText": "我真的需要它吗？",
+          "answerText": "不是现在的刚需"
+        },
+        {
+          "questionKey": "afford",
+          "questionText": "我能轻松承担这个价格吗？",
+          "answerText": "可以买，但会挤压本月预算"
+        },
+        {
+          "questionKey": "regret",
+          "questionText": "如果买了会后悔吗？",
+          "answerText": "很可能是短期冲动"
+        }
+      ],
+      "clipboardDetected": false,
+      "categoryInference": {
+        "code": "digital",
+        "label": "数码",
+        "confidence": "high",
+        "inferredFrom": "title_keywords"
+      },
+      "cooldownRecommendation": {
+        "recommendedDays": 5,
+        "accepted": true,
+        "score": 72,
+        "riskLevel": "high",
+        "riskLabel": "高风险",
+        "text": "建议冷静 5 天",
+        "reasons": ["价格偏高", "购买欲偏强"],
+        "manuallySelected": false,
+        "version": "v1",
+        "inputs": {
+          "price": 699,
+          "desireLevel": 4,
+          "sourceType": "jd",
+          "clipboardDetected": false,
+          "entryMethod": "manual"
+        }
+      },
+      "creationContext": {
+        "entryMethod": "manual",
+        "autofillSource": "",
+        "clipboardDetected": false,
+        "timeBucket": "evening",
+        "dayType": "weekday",
+        "linkType": "none",
+        "sourceHost": ""
+      },
+      "subscribeTaskStatus": "SENT",
+      "decision": "NO_BUY",
+      "createdAt": "2026-04-02T12:46:26.859Z",
+      "updatedAt": "2026-04-04T12:46:26.859Z",
+      "savedAmount": 699,
+      "actualBuyPrice": null,
+      "decisionAt": "2026-04-04T12:46:26.859Z"
+    },
+    {
+      "id": "item_2",
+      "title": "露营椅",
+      "sourceType": "xiaohongshu",
+      "sourceUrl": "",
+      "price": 299,
+      "currency": "CNY",
+      "desireLevel": 3,
+      "cooldownDays": 4,
+      "cooldownStartAt": "2026-04-07T12:46:26.859Z",
+      "cooldownEndAt": "2026-04-11T12:46:26.859Z",
+      "status": "COOLING",
+      "needReason": "周末出去玩可能会用到",
+      "questionAnswers": [
+        {
+          "questionKey": "need_now",
+          "questionText": "我真的需要它吗？",
+          "answerText": "现在还不是必需"
+        },
+        {
+          "questionKey": "afford",
+          "questionText": "我能轻松承担这个价格吗？",
+          "answerText": "价格还可以接受"
+        },
+        {
+          "questionKey": "regret",
+          "questionText": "如果买了会后悔吗？",
+          "answerText": "如果只用一次会后悔"
+        }
+      ],
+      "clipboardDetected": true,
+      "categoryInference": {
+        "code": "fitness",
+        "label": "运动",
+        "confidence": "high",
+        "inferredFrom": "title_keywords"
+      },
+      "cooldownRecommendation": {
+        "recommendedDays": 4,
+        "accepted": true,
+        "score": 48,
+        "riskLevel": "medium",
+        "riskLabel": "中风险",
+        "text": "建议冷静 4 天",
+        "reasons": ["被内容种草", "存在非刚需成分"],
+        "manuallySelected": false,
+        "version": "v1",
+        "inputs": {
+          "price": 299,
+          "desireLevel": 3,
+          "sourceType": "xiaohongshu",
+          "clipboardDetected": true,
+          "entryMethod": "clipboard_intercept"
+        }
+      },
+      "creationContext": {
+        "entryMethod": "clipboard_intercept",
+        "autofillSource": "url_parser",
+        "clipboardDetected": true,
+        "timeBucket": "late_night",
+        "dayType": "weekend",
+        "linkType": "short_link",
+        "sourceHost": "xhslink.com"
+      },
+      "subscribeTaskStatus": "COOLING",
+      "decision": null,
+      "createdAt": "2026-04-07T12:46:26.859Z",
+      "updatedAt": "2026-04-07T12:46:26.859Z",
+      "savedAmount": null,
+      "actualBuyPrice": null,
+      "decisionAt": null
+    }
+  ],
+  "savingsEvents": [
+    {
+      "id": "saving_1",
+      "itemId": "item_1",
+      "eventType": "NO_BUY_SAVED",
+      "amount": 699,
+      "currency": "CNY",
+      "accumulatedSavedAmount": 699,
+      "achievementCode": null,
+      "achievementTitle": null,
+      "achievementDesc": null,
+      "milestoneAmount": null,
+      "createdAt": "2026-04-04T12:46:26.859Z",
+      "meta": {
+        "desireLevel": 4,
+        "sourceType": "jd",
+        "cooldownDays": 5,
+        "categoryCode": "digital",
+        "categoryLabel": "数码",
+        "recommendationRiskLevel": "high",
+        "recommendationAccepted": true,
+        "entryMethod": "manual",
+        "autofillSource": "",
+        "timeBucket": "evening",
+        "dayType": "weekday",
+        "linkType": "none",
+        "sourceHost": ""
+      }
+    },
+    {
+      "id": "saving_2",
+      "itemId": "item_1",
+      "eventType": "ACHIEVEMENT_UNLOCKED",
+      "amount": 0,
+      "currency": "CNY",
+      "accumulatedSavedAmount": 699,
+      "achievementCode": "SAVE_500",
+      "achievementTitle": "小有成就",
+      "achievementDesc": "累计省下 500 元",
+      "milestoneAmount": 500,
+      "createdAt": "2026-04-04T12:46:26.859Z",
+      "meta": {}
+    }
+  ]
+}
